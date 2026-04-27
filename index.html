@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Corrosion RA">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corrosion Risk Assessment — API RP 571</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f4f5f7;color:#1a1a2e;min-height:100vh}
+.top-bar{background:#1a1a2e;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.top-bar h1{font-size:15px;font-weight:600;letter-spacing:0.02em}
+.badge{background:#2a3f6f;color:#7eb3ff;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;letter-spacing:0.05em}
+.view-tabs{display:flex;background:#0d0d1a;border-radius:6px;overflow:hidden;margin-left:auto;margin-right:16px}
+.view-tabs button{padding:7px 18px;font-size:12px;font-weight:500;border:none;cursor:pointer;background:transparent;color:#8899aa;transition:all 0.15s}
+.view-tabs button.active{background:#2a3f6f;color:#fff}
+.top-bar-right{display:flex;align-items:center;gap:12px}
+.back-btn{display:none;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;border:1px solid #334;background:transparent;color:#8899aa;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.back-btn:hover{background:#252a40;color:#ccd}
+.back-btn.visible{display:flex}
+
+/* LANDING PAGE */
+.landing{min-height:calc(100vh - 56px);background:#0d0f1a;padding:48px 40px}
+.landing-header{text-align:center;margin-bottom:48px}
+.landing-header h2{font-size:22px;font-weight:700;color:#e8eaf0;margin-bottom:8px}
+.landing-header p{font-size:14px;color:#5a6a8a;max-width:480px;margin:0 auto;line-height:1.6}
+.unit-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1100px;margin:0 auto}
+.unit-card{background:#141828;border-radius:16px;border:1px solid #1e2640;padding:32px 28px;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:flex-start;gap:0;position:relative;overflow:hidden}
+.unit-card:hover{border-color:#3a5ca8;transform:translateY(-3px);background:#1a2035}
+.unit-card-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;flex-shrink:0;background:#1e2640;}
+.unit-card h3{font-size:15px;font-weight:700;color:#e8eaf0;margin-bottom:4px}
+.unit-card .fig{font-size:11px;color:#3a5ca8;margin-bottom:12px;font-weight:500;letter-spacing:0.04em}
+.unit-card .dm-count{font-size:12px;color:#556;margin-bottom:16px;line-height:1.5}
+.unit-card .start-btn{margin-top:auto;padding:8px 18px;background:#1e3060;color:#7eb3ff;border:1px solid #2a4a8a;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;letter-spacing:0.03em}
+.unit-card:hover .start-btn{background:#2a4a9a;color:#aad4ff}
+.unit-card .status-strip{position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.unit-card .assessed-badge{position:absolute;top:16px;right:16px;font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;background:#1a2240;color:#4a6a9a;border:1px solid #243060}
+
+/* ASSESSMENT PAGE */
+.assessment-page{display:none;min-height:calc(100vh - 56px)}
+.wrap{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 56px)}
+.sidebar{background:#1e2235;padding:14px;border-right:1px solid #2a3050;overflow-y:auto}
+.sidebar-unit-header{padding:10px 10px 14px;border-bottom:1px solid #2a3050;margin-bottom:10px}
+.sidebar-unit-name{font-size:13px;font-weight:700;color:#ccd;margin-bottom:2px}
+.sidebar-unit-fig{font-size:10px;color:#445}
+.dm-sec-label{font-size:9px;font-weight:700;color:#334;text-transform:uppercase;letter-spacing:0.1em;margin:12px 0 5px 2px}
+.dm-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer;transition:all 0.12s;margin-bottom:3px;border:1px solid transparent}
+.dm-item:hover{background:#252a40;border-color:#333a55}
+.dm-item.active{background:#1e3a6e;border-color:#2a5ca8}
+.dm-num{font-size:10px;font-weight:700;color:#556;min-width:24px}
+.dm-name{font-size:11px;color:#ccd;flex:1;line-height:1.3}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-red{background:#e84040}.dot-amber{background:#d86030}.dot-yellow{background:#d4a017}.dot-green{background:#28a745}.dot-none{background:#333a55}
+.main{padding:20px;background:#f4f5f7}
+.panel{background:#fff;border-radius:12px;border:1px solid #e0e4ee;padding:22px;margin-bottom:16px}
+.panel-title{font-size:14px;font-weight:600;color:#1a1a2e;margin-bottom:3px}
+.panel-ref{font-size:11px;color:#889;margin-bottom:18px}
+.sec-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#889;margin-bottom:10px;margin-top:16px}
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;color:#556;font-weight:500;line-height:1.4}
+.field select,.field input{padding:8px 10px;border:1px solid #d0d5e8;border-radius:7px;font-size:13px;color:#1a1a2e;background:#fff;outline:none;transition:border 0.15s}
+.field select:focus,.field input:focus{border-color:#2a5ca8}
+.run-btn{margin-top:18px;width:100%;padding:11px;font-size:13px;font-weight:600;border:none;border-radius:8px;background:#1a1a2e;color:#fff;cursor:pointer;transition:all 0.15s}
+.run-btn:hover{background:#2a3f6f}
+.result{margin-top:16px;border-radius:10px;border:1px solid #e0e4ee;overflow:hidden}
+.result-header{padding:16px 18px}
+.result-sig{font-size:24px;font-weight:700}
+.result-label{font-size:12px;color:#889;margin-top:3px}
+.result-body{padding:4px 0}
+.factor-row{display:flex;align-items:center;gap:10px;padding:9px 18px;border-top:1px solid #f0f2f8;font-size:12px}
+.factor-name{flex:1;color:#556}
+.factor-val{color:#1a1a2e;font-weight:500;text-align:right;max-width:220px}
+.sig-red{color:#e84040}.sig-amber{color:#d86030}.sig-yellow{color:#c8940a}.sig-green{color:#28a745}
+.result-red{background:#fff5f5}.result-amber{background:#fff8f4}.result-yellow{background:#fffdf0}.result-green{background:#f4fbf5}
+.mgmt{display:none}
+.m-unit-selector{display:flex;gap:8px;margin-bottom:16px}
+.m-unit-btn{padding:8px 16px;border-radius:8px;border:1px solid #d0d5e8;background:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;color:#556}
+.m-unit-btn.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.m-unit-banner{border-radius:14px;padding:22px 26px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.m-unit-banner.bg-red{background:#e84040;color:#fff}
+.m-unit-banner.bg-amber{background:#d86030;color:#fff}
+.m-unit-banner.bg-yellow{background:#d4a017;color:#fff}
+.m-unit-banner.bg-green{background:#28a745;color:#fff}
+.m-unit-banner.bg-none{background:#e0e4ee;color:#889}
+.m-unit-left h2{font-size:20px;font-weight:700}
+.m-unit-left p{font-size:12px;opacity:0.8;margin-top:4px}
+.m-unit-right{font-size:11px;opacity:0.75;text-align:right;line-height:1.7}
+.m-dm-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.m-dm-card{border-radius:10px;padding:14px 12px;border:2px solid transparent}
+.m-dm-card.small{padding:10px 10px}
+.m-dm-name.small{font-size:10px;margin-bottom:6px}
+.m-dm-signal.small{font-size:12px}
+.m-dm-card.c-red{background:#fff5f5;border-color:#f5c0c0}
+.m-dm-card.c-amber{background:#fff8f4;border-color:#f5d0b8}
+.m-dm-card.c-yellow{background:#fffdf0;border-color:#f0e0a0}
+.m-dm-card.c-green{background:#f4fbf5;border-color:#b8e8c0}
+.m-dm-card.c-none{background:#f8f9fb;border-color:#e0e4ee}
+.m-dm-num{font-size:9px;font-weight:700;color:#aab;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.06em}
+.m-dm-name{font-size:11px;font-weight:600;color:#1a1a2e;margin-bottom:10px;line-height:1.3}
+.m-dm-signal{font-size:14px;font-weight:800}
+.m-dm-signal.s-red{color:#e84040}.m-dm-signal.s-amber{color:#d86030}.m-dm-signal.s-yellow{color:#c8940a}.m-dm-signal.s-green{color:#28a745}.m-dm-signal.s-none{color:#ccd}
+.m-dm-pending{font-size:10px;color:#aab;margin-top:3px}
+.m-attn{background:#fff;border-radius:12px;border:1px solid #e0e4ee;padding:18px}
+.m-attn-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#889;margin-bottom:12px}
+.m-attn-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid #f0f2f8}
+.m-attn-row:last-child{border-bottom:none}
+.m-attn-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.m-attn-body{flex:1}
+.m-attn-name{font-size:13px;font-weight:600;color:#1a1a2e;margin-bottom:2px}
+.m-attn-drivers{font-size:12px;color:#556;line-height:1.5}
+.tag{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;text-align:center;min-width:80px;display:inline-block}
+.tag-red{background:#fde8e8;color:#c0392b}.tag-amber{background:#fdeee8;color:#c0522b}.tag-yellow{background:#fdf8e8;color:#9a7d0a}.tag-green{background:#e8f8ed;color:#1e7e34}.tag-none{background:#f0f2f8;color:#889}
+.landing .tag-none{background:#1a2240;color:#4a6a9a;border:1px solid #243060}
+.landing .tag-red{background:#2a1010;color:#e84040;border:1px solid #4a1a1a}
+.landing .tag-amber{background:#2a1a08;color:#d86030;border:1px solid #4a2a10}
+.landing .tag-yellow{background:#221a04;color:#c8940a;border:1px solid #3a2a08}
+.landing .tag-green{background:#0a1e10;color:#28a745;border:1px solid #143020}
+.m-all-clear{text-align:center;padding:18px;color:#28a745;font-size:13px;font-weight:600}
+.m-pending-note{text-align:center;padding:14px;color:#aab;font-size:12px;background:#f8f9fb;border-radius:8px}
+.placeholder{text-align:center;padding:50px 20px;color:#889;font-size:13px;line-height:1.8}
+.err{margin-top:12px;font-size:12px;color:#e84040;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div>
+    <h1>Corrosion Risk Assessment Dashboard</h1>
+  </div>
+  <div class="top-bar-right">
+    <button class="back-btn" id="back-btn" onclick="goHome()">&#8592; Process Units</button>
+    <div class="view-tabs" id="view-tabs" style="display:none">
+      <button class="active" onclick="setView('tech')">Technical</button>
+      <button onclick="setView('mgmt')">Management</button>
+    </div>
+    <div class="badge">API RP 571</div>
+  </div>
+</div>
+
+<!-- LANDING PAGE -->
+<div class="landing" id="landing-page">
+  <div class="landing-header">
+    <h2>Select a Process Unit</h2>
+    <p>Choose a process unit to begin the corrosion risk assessment based on API RP 571 damage mechanisms</p>
+  </div>
+  <div class="unit-cards">
+    <div class="unit-card" onclick="enterUnit('su')">
+      <div class="status-strip" id="strip-su" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon su"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 4h8M11 4v7l-5 10a1 1 0 00.9 1.5h14.2a1 1 0 00.9-1.5L17 11V4" stroke="#c0392b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="11" cy="18" r="1.2" fill="#c0392b"/><circle cx="16" cy="16" r="1" fill="#c0392b"/></svg></div>
+      <h3>Sulfuric Acid Alkylation</h3>
+      <div class="fig">Figure 5-72 &nbsp;·&nbsp; API RP 571</div>
+      
+      <span class="assessed-badge tag-none tag" id="badge-su">0 / 4 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('fcc')">
+      <div class="status-strip" id="strip-fcc" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon fcc"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="3" width="8" height="22" rx="1.5" stroke="#e67e22" stroke-width="1.8"/>
+      <line x1="10" y1="9" x2="18" y2="9" stroke="#e67e22" stroke-width="1.5"/>
+      <line x1="10" y1="14" x2="18" y2="14" stroke="#e67e22" stroke-width="1.5"/>
+      <line x1="10" y1="19" x2="18" y2="19" stroke="#e67e22" stroke-width="1.5"/>
+      <line x1="5" y1="9" x2="10" y2="9" stroke="#e67e22" stroke-width="1.5"/>
+      <line x1="18" y1="14" x2="23" y2="14" stroke="#e67e22" stroke-width="1.5"/>
+      <line x1="5" y1="19" x2="10" y2="19" stroke="#e67e22" stroke-width="1.5"/></svg></div>
+      <h3>FCC Light Ends Recovery</h3>
+      <div class="fig">Figure 5-68 &nbsp;·&nbsp; API RP 571</div>
+      
+      <span class="assessed-badge tag-none tag" id="badge-fcc">0 / 5 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('iso')">
+      <div class="status-strip" id="strip-iso" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon iso"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="2.5" fill="#2980b9"/>
+      <circle cx="6" cy="8" r="2" fill="#2980b9"/>
+      <circle cx="22" cy="8" r="2" fill="#2980b9"/>
+      <circle cx="6" cy="20" r="2" fill="#2980b9"/>
+      <circle cx="22" cy="20" r="2" fill="#2980b9"/>
+      <line x1="8" y1="9" x2="12" y2="12.5" stroke="#2980b9" stroke-width="1.5"/>
+      <line x1="20" y1="9" x2="16" y2="12.5" stroke="#2980b9" stroke-width="1.5"/>
+      <line x1="8" y1="19" x2="12" y2="15.5" stroke="#2980b9" stroke-width="1.5"/>
+      <line x1="20" y1="19" x2="16" y2="15.5" stroke="#2980b9" stroke-width="1.5"/></svg></div>
+      <h3>Isomerization</h3>
+      <div class="fig">Figure 5-77 &nbsp;·&nbsp; API RP 571</div>
+      
+      <span class="assessed-badge tag-none tag" id="badge-iso">0 / 5 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('crude')">
+      <div class="status-strip" id="strip-crude" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon crude"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="4" width="12" height="20" rx="2" stroke="#7f8c8d" stroke-width="1.8"/>
+      <ellipse cx="14" cy="4" rx="6" ry="2" stroke="#7f8c8d" stroke-width="1.8"/>
+      <line x1="8" y1="10" x2="20" y2="10" stroke="#7f8c8d" stroke-width="1.2"/>
+      <line x1="8" y1="16" x2="20" y2="16" stroke="#7f8c8d" stroke-width="1.2"/>
+      <line x1="20" y1="8" x2="24" y2="5" stroke="#7f8c8d" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="24" cy="4.5" r="1.5" fill="#7f8c8d"/></svg></div>
+      <h3>Crude Unit / Vacuum</h3>
+      <div class="fig">Figure 5-65 &nbsp;·&nbsp; API RP 571</div>
+      
+      <span class="assessed-badge tag-none tag" id="badge-crude">0 / 20 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('coker')">
+      <div class="status-strip" id="strip-coker" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon coker"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 24c-4.4 0-7-2.8-7-6 0-2 1-3.5 2.5-5C11 11.5 11 9 10 7c2 1 3 3 2.5 5.5C14 10 15 7 14 4c3 2 5 6 3.5 10C19.5 12.5 20 11 20 9c2 3 1.5 7-0.5 9.5C18.2 20.5 17 22 17 24h-3z" stroke="#e74c3c" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+      <line x1="8" y1="24" x2="20" y2="24" stroke="#e74c3c" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <h3>Delayed Coker</h3>
+      <div class="fig">Figure 5-66 &nbsp;·&nbsp; API RP 571</div>
+      
+      <span class="assessed-badge tag-none tag" id="badge-coker">0 / 19 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('fcc_main')">
+      <div class="status-strip" id="strip-fcc_main" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon fcc_main"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="9" y="7" width="10" height="16" rx="1.5" stroke="#8e44ad" stroke-width="1.8"/>
+      <ellipse cx="14" cy="7" rx="5" ry="2" stroke="#8e44ad" stroke-width="1.8"/>
+      <ellipse cx="14" cy="23" rx="5" ry="2" stroke="#8e44ad" stroke-width="1.8"/>
+      <line x1="14" y1="2" x2="14" y2="5" stroke="#8e44ad" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="14" y1="25" x2="14" y2="27" stroke="#8e44ad" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="9" y1="13" x2="6" y2="13" stroke="#8e44ad" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="19" y1="16" x2="22" y2="16" stroke="#8e44ad" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <h3>Fluid Catalytic Cracking</h3>
+      <div class="fig">Figure 5-67 &nbsp;·&nbsp; API RP 571</div>
+      
+      <span class="assessed-badge tag-none tag" id="badge-fcc_main">0 / 22 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('ccr')">
+      <div class="status-strip" id="strip-ccr" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon ccr"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="14" cy="14" r="9" stroke="#16a085" stroke-width="1.8"/>
+      <circle cx="14" cy="14" r="4" stroke="#16a085" stroke-width="1.5"/>
+      <path d="M14 5 A9 9 0 0 1 23 14" stroke="#16a085" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="23,14 20,11 26,11" fill="#16a085"/>
+      <line x1="14" y1="10" x2="14" y2="18" stroke="#16a085" stroke-width="1.2"/>
+      <line x1="10" y1="14" x2="18" y2="14" stroke="#16a085" stroke-width="1.2"/></svg></div>
+      <h3>Catalytic Reforming (CCR)</h3>
+      <div class="fig">Figure 5-69 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-ccr">0 / 15 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('fixed_bed')">
+      <div class="status-strip" id="strip-fixed_bed" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon fixed_bed"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="4" width="12" height="20" rx="2" stroke="#27ae60" stroke-width="1.8"/>
+      <line x1="8" y1="12" x2="20" y2="12" stroke="#27ae60" stroke-width="1.5"/>
+      <line x1="8" y1="17" x2="20" y2="17" stroke="#27ae60" stroke-width="1.5"/>
+      <circle cx="11" cy="14.5" r="1" fill="#27ae60"/>
+      <circle cx="14" cy="14.5" r="1" fill="#27ae60"/>
+      <circle cx="17" cy="14.5" r="1" fill="#27ae60"/>
+      <line x1="14" y1="2" x2="14" y2="4" stroke="#27ae60" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="14" y1="24" x2="14" y2="26" stroke="#27ae60" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <h3>Catalytic Reforming (Fixed Bed)</h3>
+      <div class="fig">Figure 5-70 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-fixed_bed">0 / 10 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('hydroproc')">
+      <div class="status-strip" id="strip-hydroproc" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon hydroproc"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="9" y="5" width="10" height="18" rx="2" stroke="#2471a3" stroke-width="1.8"/>
+      <line x1="9" y1="11" x2="19" y2="11" stroke="#2471a3" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+      <line x1="9" y1="17" x2="19" y2="17" stroke="#2471a3" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+      <text x="14" y="15" font-size="7" font-weight="bold" fill="#2471a3" text-anchor="middle">H₂</text>
+      <line x1="5" y1="9" x2="9" y2="9" stroke="#2471a3" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="19" y1="14" x2="23" y2="14" stroke="#2471a3" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <h3>Hydroprocessing</h3>
+      <div class="fig">Figure 5-71 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-hydroproc">0 / 21 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('hf_alky')">
+      <div class="status-strip" id="strip-hf_alky" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon hf_alky"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 3L3 22h22L14 3z" stroke="#c0392b" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="14" y1="11" x2="14" y2="16" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="14" cy="19.5" r="1.5" fill="#c0392b"/>
+      <text x="14" y="9" font-size="5" fill="#c0392b" text-anchor="middle" font-weight="bold">HF</text></svg></div>
+      <h3>HF Alkylation</h3>
+      <div class="fig">Figure 5-73 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-hf_alky">0 / 6 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('amine')">
+      <div class="status-strip" id="strip-amine" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon amine"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="3" width="8" height="22" rx="1.5" stroke="#1abc9c" stroke-width="1.8"/>
+      <path d="M10 8 Q14 10 18 8" stroke="#1abc9c" stroke-width="1.2" fill="none"/>
+      <path d="M10 13 Q14 15 18 13" stroke="#1abc9c" stroke-width="1.2" fill="none"/>
+      <path d="M10 18 Q14 20 18 18" stroke="#1abc9c" stroke-width="1.2" fill="none"/>
+      <line x1="5" y1="6" x2="10" y2="6" stroke="#1abc9c" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="18" y1="22" x2="23" y2="22" stroke="#1abc9c" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <h3>Amine Treating</h3>
+      <div class="fig">Figure 5-74 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-amine">0 / 6 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('sulfur')">
+      <div class="status-strip" id="strip-sulfur" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon sulfur"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="14,3 22,8 22,20 14,25 6,20 6,8" stroke="#f39c12" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+      <polygon points="14,8 19,11 19,18 14,21 9,18 9,11" stroke="#f39c12" stroke-width="1.2" fill="none" stroke-linejoin="round"/>
+      <text x="14" y="16" font-size="7" fill="#f39c12" text-anchor="middle" font-weight="bold">S</text></svg></div>
+      <h3>Sulfur Recovery</h3>
+      <div class="fig">Figure 5-75 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-sulfur">0 / 8 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('sws')">
+      <div class="status-strip" id="strip-sws" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon sws"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M14 5 C14 5 7 13 7 18 a7 7 0 0 0 14 0 C21 13 14 5 14 5z" stroke="#2980b9" stroke-width="1.8" fill="none"/>
+      <line x1="10" y1="19" x2="10" y2="23" stroke="#2980b9" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="14" y1="21" x2="14" y2="25" stroke="#2980b9" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="18" y1="19" x2="18" y2="23" stroke="#2980b9" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="8" y1="23" x2="20" y2="23" stroke="#2980b9" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <h3>Sour Water Stripper</h3>
+      <div class="fig">Figure 5-76 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-sws">0 / 5 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('h2reform')">
+      <div class="status-strip" id="strip-h2reform" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon h2reform"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="5" y="8" width="4" height="14" rx="1" stroke="#8e44ad" stroke-width="1.5"/>
+      <rect x="12" y="5" width="4" height="18" rx="1" stroke="#8e44ad" stroke-width="1.5"/>
+      <rect x="19" y="8" width="4" height="14" rx="1" stroke="#8e44ad" stroke-width="1.5"/>
+      <line x1="5" y1="4" x2="23" y2="4" stroke="#8e44ad" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="5" y1="25" x2="23" y2="25" stroke="#8e44ad" stroke-width="1.5" stroke-linecap="round"/>
+      <text x="14" y="17" font-size="5.5" fill="#8e44ad" text-anchor="middle" font-weight="bold">H₂</text></svg></div>
+      <h3>Hydrogen Reforming</h3>
+      <div class="fig">Figure 5-78 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-h2reform">0 / 19 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('visbreaker')">
+      <div class="status-strip" id="strip-visbreaker" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon visbreaker"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5 20 Q8 10 14 14 Q20 18 23 8" stroke="#e74c3c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="5" cy="20" r="2" stroke="#e74c3c" stroke-width="1.5" fill="none"/>
+      <circle cx="14" cy="14" r="2" stroke="#e74c3c" stroke-width="1.5" fill="none"/>
+      <circle cx="23" cy="8" r="2" stroke="#e74c3c" stroke-width="1.5" fill="none"/>
+      <path d="M11 22 l2-4 l2 4" stroke="#e74c3c" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="12" y1="20" x2="14" y2="20" stroke="#e74c3c" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+      <h3>Visbreaker</h3>
+      <div class="fig">Figure 5-79 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-visbreaker">0 / 15 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+    <div class="unit-card" onclick="enterUnit('caustic')">
+      <div class="status-strip" id="strip-caustic" style="background:#e0e4ee"></div>
+      <div class="unit-card-icon caustic"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9 6h10l-1.5 16H10.5L9 6z" stroke="#2ecc71" stroke-width="1.8" stroke-linejoin="round"/>
+      <line x1="8" y1="6" x2="20" y2="6" stroke="#2ecc71" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M11 10 Q14 13 17 10" stroke="#2ecc71" stroke-width="1.2" fill="none"/>
+      <text x="14" y="19" font-size="5" fill="#2ecc71" text-anchor="middle" font-weight="bold">NaOH</text></svg></div>
+      <h3>Caustic Treating</h3>
+      <div class="fig">Figure 5-80 &nbsp;·&nbsp; API RP 571</div>
+      <span class="assessed-badge tag-none tag" id="badge-caustic">0 / 1 assessed</span>
+      <button class="start-btn">Start Assessment ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSESSMENT PAGE -->
+<div class="assessment-page" id="assessment-page">
+  <div class="wrap">
+    <div class="sidebar">
+      <div class="sidebar-unit-header">
+        <div class="sidebar-unit-name" id="sidebar-unit-name">—</div>
+        <div class="sidebar-unit-fig" id="sidebar-unit-fig">—</div>
+      </div>
+      <div class="dm-sec-label">Damage Mechanisms</div>
+      <div id="dm-list"></div>
+    </div>
+    <div class="main">
+
+      <!-- TECHNICAL VIEW -->
+      <div id="tech-view">
+        <div id="assess-panel">
+          <div class="panel">
+            <div class="placeholder">← Select a damage mechanism to begin assessment</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANAGEMENT VIEW -->
+      <div class="mgmt" id="mgmt-view">
+        <div class="m-unit-banner bg-none" id="m-unit-banner">
+          <div class="m-unit-left">
+            <h2 id="m-overall-sig">PENDING</h2>
+            <p id="m-overall-label">Run assessments in Technical view to determine unit status</p>
+          </div>
+          <div class="m-unit-right" id="m-unit-right">—</div>
+        </div>
+        <div class="m-dm-grid" id="m-dm-grid"></div>
+        <div class="m-attn">
+          <div class="m-attn-title">Requires Attention</div>
+          <div id="m-attn-body"><div class="m-pending-note">Run assessments in the Technical view to populate this section.</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const UNITS={
+  su:{
+    id:"su",
+    name:"Sulfuric Acid Alkylation",
+    fig:"Figure 5-72",
+    dms:[18,19,36,46]
+  },
+  fcc:{
+    id:"fcc",
+    name:"FCC Light Ends Recovery",
+    fig:"Figure 5-68",
+    dms:[2,7,8,20,21]
+  },
+  iso:{
+    id:"iso",
+    name:"Isomerization",
+    fig:"Figure 5-77",
+    dms:[9,10,18,19,46]
+  },
+  crude:{
+    id:"crude",
+    name:"Crude Unit / Vacuum",
+    fig:"Figure 5-65",
+    dms:[1,2,3,5,6,8,9,11,18,19,20,23,30,33,39,42,44,48,52,66]
+  },
+  coker:{
+    id:"coker",
+    name:"Delayed Coker",
+    fig:"Figure 5-66",
+    dms:[1,2,3,6,7,8,11,12,20,21,24,27,30,33,41,46,48,51,66]
+  },
+  fcc_main:{
+    id:"fcc_main",
+    name:"Fluid Catalytic Cracking",
+    fig:"Figure 5-67",
+    dms:[1,2,3,5,6,8,11,12,14,15,16,17,20,21,23,24,26,30,32,33,35,50]
+  },
+  ccr:{
+    id:"ccr",
+    name:"Catalytic Reforming (CCR)",
+    fig:"Figure 5-69",
+    dms:[3,8,9,10,11,16,20,24,25,30,35,48,49,54,59]
+  },
+  fixed_bed:{
+    id:"fixed_bed",
+    name:"Catalytic Reforming (Fixed Bed)",
+    fig:"Figure 5-70",
+    dms:[3,8,9,10,11,12,14,24,54,59]
+  },
+  hydroproc:{
+    id:"hydroproc",
+    name:"Hydroprocessing",
+    fig:"Figure 5-71",
+    dms:[1,2,3,4,5,6,7,8,9,10,16,20,22,23,25,30,31,32,35,45,46]
+  },
+  hf_alky:{
+    id:"hf_alky",
+    name:"HF Alkylation",
+    fig:"Figure 5-73",
+    dms:[18,20,37,39,40,53]
+  },
+  amine:{
+    id:"amine",
+    name:"Amine Treating",
+    fig:"Figure 5-74",
+    dms:[2,7,20,22,45,57]
+  },
+  sulfur:{
+    id:"sulfur",
+    name:"Sulfur Recovery",
+    fig:"Figure 5-75",
+    dms:[1,2,11,14,26,36,38,50]
+  },
+  sws:{
+    id:"sws",
+    name:"Sour Water Stripper",
+    fig:"Figure 5-76",
+    dms:[2,7,20,23,57]
+  },
+  h2reform:{
+    id:"h2reform",
+    name:"Hydrogen Reforming",
+    fig:"Figure 5-78",
+    dms:[3,10,11,12,14,16,21,22,23,26,27,30,32,35,39,42,45,50,59]
+  },
+  visbreaker:{
+    id:"visbreaker",
+    name:"Visbreaker",
+    fig:"Figure 5-79",
+    dms:[1,2,3,5,6,7,8,9,11,12,13,20,23,24,66]
+  },
+  caustic:{
+    id:"caustic",
+    name:"Caustic Treating",
+    fig:"Figure 5-80",
+    dms:[18]
+  }
+};
+
+const DMS_DATA={
+  18:{
+    id:18,name:"Caustic cracking",fullname:"Caustic Stress Corrosion Cracking (Caustic Embrittlement)",ref:"4.5.3",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Nickel base alloy"]},
+      {id:"caustic",label:"Caustic (NaOH / KOH) present?",type:"select",options:["No","Yes"]},
+      {id:"conc",label:"Caustic concentration (%)",type:"number",placeholder:"e.g. 15"},
+      {id:"temp",label:"Metal temperature (°C)",type:"number",placeholder:"e.g. 80"},
+      {id:"stress",label:"Residual / applied stress level",type:"select",options:["Low — well below yield","Moderate","High — approaching yield"]},
+      {id:"pwht",label:"PWHT applied?",type:"select",options:["Yes","No"]},
+      {id:"steamout",label:"Steamout of non-PWHT'd equipment?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Nickel base alloy")return{signal:"green",factors:[{n:"Material",v:"Nickel base alloy — more resistant per §4.5.3.2",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §4.5.3.2",s:"amber"});score+=1;
+      if(f.caustic==="No")return{signal:"green",factors:[{n:"Caustic present",v:"No — mechanism cannot activate",s:"green"}]};
+      factors.push({n:"Caustic present",v:"Confirmed",s:"amber"});score+=1;
+      const conc=parseFloat(f.conc);
+      if(!isNaN(conc)){if(conc>25){score+=3;factors.push({n:"Caustic concentration",v:conc+"% — high, cracking highly likely",s:"red"});}else if(conc>5){score+=2;factors.push({n:"Caustic concentration",v:conc+"% — moderate-high risk",s:"amber"});}else if(conc>0){score+=1;factors.push({n:"Caustic concentration",v:conc+"% — low, watch for concentrating mechanisms",s:"yellow"});}}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>82){score+=3;factors.push({n:"Temperature",v:temp+"°C — propagation rate dramatically increases",s:"red"});}else if(temp>60){score+=2;factors.push({n:"Temperature",v:temp+"°C — elevated, cracking likely per Fig 4-146",s:"amber"});}else if(temp>40){score+=1;factors.push({n:"Temperature",v:temp+"°C — moderate",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — low",s:"green"});}}
+      if(f.stress==="High — approaching yield"){score+=3;factors.push({n:"Stress level",v:"High — approaching yield, SCC conditions met",s:"red"});}else if(f.stress==="Moderate"){score+=1;factors.push({n:"Stress level",v:"Moderate",s:"yellow"});}else{factors.push({n:"Stress level",v:"Low — lower SCC risk",s:"green"});}
+      if(f.pwht==="No"){score+=2;factors.push({n:"PWHT",v:"Not applied — primary prevention measure absent",s:"red"});}else{factors.push({n:"PWHT",v:"Applied at 621°C — effective stress relief",s:"green"});}
+      if(f.steamout==="Yes"){score+=2;factors.push({n:"Steamout",v:"Non-PWHT'd equipment steamout — high SCC risk",s:"red"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  19:{
+    id:19,name:"Caustic corrosion",fullname:"Caustic Corrosion",ref:"4.3.10",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Alloy 400","Nickel base alloy"]},
+      {id:"caustic",label:"Caustic (NaOH / KOH) present?",type:"select",options:["No","Yes"]},
+      {id:"conc_mech",label:"Concentrating mechanism present?",type:"select",options:["No","Yes — evaporation","Yes — DNB","Yes — deposition"]},
+      {id:"temp",label:"Metal surface temperature (°C)",type:"number",placeholder:"e.g. 90"},
+      {id:"mixing",label:"Proper mixing / dilution in place?",type:"select",options:["Yes","No"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["Alloy 400","Nickel base alloy"].includes(f.mat))return{signal:"green",factors:[{n:"Material",v:f.mat+" — much lower corrosion rates per §4.3.10.6",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §4.3.10.2",s:"amber"});
+      if(f.caustic==="No")return{signal:"green",factors:[{n:"Caustic present",v:"No — mechanism cannot activate",s:"green"}]};
+      factors.push({n:"Caustic present",v:"Confirmed",s:"amber"});score+=1;
+      if(f.conc_mech!=="No"){score+=2;factors.push({n:"Concentrating mechanism",v:f.conc_mech,s:"red"});}else{factors.push({n:"Concentrating mechanism",v:"None identified",s:"green"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>93){score+=3;factors.push({n:"Temperature",v:temp+"°C — very high corrosion rates above 93°C",s:"red"});}else if(temp>79){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 79°C onset threshold",s:"amber"});}else if(temp>66){score+=1;factors.push({n:"Temperature",v:temp+"°C — above 66°C, CS and 300SS at risk",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — below key thresholds",s:"green"});}}
+      if(f.mixing==="No"){score+=1;factors.push({n:"Mixing / dilution",v:"Inadequate — localised concentration on hot surfaces",s:"amber"});}
+      return{signal:score>=6?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  36:{
+    id:36,name:"Sulfuric acid corrosion",fullname:"Sulfuric Acid Corrosion",ref:"5.1.1.11",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","316L SS","Alloy 20","High silicon cast iron","High nickel cast iron","Alloy B-2","Alloy C276"]},
+      {id:"conc",label:"H₂SO₄ concentration (%)",type:"number",placeholder:"e.g. 98"},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 50"},
+      {id:"vel",label:"Flow velocity (fps)",type:"number",placeholder:"e.g. 2"},
+      {id:"oxidizers",label:"Oxidizers present?",type:"select",options:["No","Yes"]},
+      {id:"dilution",label:"Water dilution / mix points?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      const matRisk={"Carbon steel":3,"316L SS":2,"Alloy 20":2,"High silicon cast iron":1,"High nickel cast iron":1,"Alloy B-2":1,"Alloy C276":0};
+      const mr=matRisk[f.mat];
+      if(mr===0)return{signal:"green",factors:[{n:"Material",v:f.mat+" — highest resistance per §5.1.1.11.2",s:"green"}]};
+      factors.push({n:"Material",v:f.mat,s:mr>=3?"red":mr>=2?"amber":"yellow"});
+      const conc=parseFloat(f.conc);
+      if(!isNaN(conc)){if(conc<65){score+=2;factors.push({n:"Concentration",v:conc+"% — below 65% critical threshold",s:"red"});}else{factors.push({n:"Concentration",v:conc+"% — above 65%",s:"green"});}}
+      const vel=parseFloat(f.vel);
+      if(!isNaN(vel)){if(vel>3){score+=2;factors.push({n:"Velocity",v:vel+" fps — exceeds 2–3 fps limit",s:"red"});}else if(vel>2){score+=1;factors.push({n:"Velocity",v:vel+" fps — at threshold boundary",s:"amber"});}else{factors.push({n:"Velocity",v:vel+" fps — within limit",s:"green"});}}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>80){score+=2;factors.push({n:"Temperature",v:temp+"°C — elevated, rate increases",s:"red"});}else if(temp>50){score+=1;factors.push({n:"Temperature",v:temp+"°C — moderate",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — low",s:"green"});}}
+      if(f.oxidizers==="Yes"){score+=2;factors.push({n:"Oxidizers",v:"Present — greatly increases corrosion rate",s:"red"});}
+      if(f.dilution==="Yes"){score+=1;factors.push({n:"Dilution / mix points",v:"Present — localised high corrosion at mix points",s:"amber"});}
+      score+=mr;
+      return{signal:score>=7?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  46:{
+    id:46,name:"Corrosion under insulation",fullname:"Corrosion Under Insulation (CUI)",ref:"4.3.3",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Duplex SS"]},
+      {id:"insulated",label:"Equipment insulated?",type:"select",options:["Yes","No"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 120"},
+      {id:"service",label:"Service type",type:"select",options:["Continuous","Intermittent / cyclic"]},
+      {id:"env",label:"Plant environment",type:"select",options:["Dry / mid-continent","Humid / coastal","Marine / offshore","Near cooling tower / steam vent"]},
+      {id:"insul_cond",label:"Insulation / jacketing condition",type:"select",options:["Good — no visible damage","Damaged / wet","Unknown"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.insulated==="No")return{signal:"green",factors:[{n:"Insulation",v:"Not insulated — CUI cannot occur",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §4.3.3.2",s:"yellow"});score+=1;
+      const temp=parseFloat(f.temp);
+      const isCS=f.mat.includes("Carbon")||f.mat.includes("Low alloy");
+      const isSS=f.mat.includes("SS")||f.mat.includes("Duplex");
+      const active=(isCS&&temp>=-12&&temp<=175)||(isSS&&temp>=60&&temp<=205);
+      if(active){score+=2;factors.push({n:"Temperature",v:temp+"°C — within active CUI range",s:"amber"});if(temp>=100&&temp<=135){score+=1;factors.push({n:"Temperature zone",v:"100–135°C — most severe CUI zone",s:"red"});}}
+      else{factors.push({n:"Temperature",v:temp+"°C — outside active CUI range",s:"green"});}
+      if(isSS&&(f.env.includes("Marine")||f.env.includes("cooling tower"))){score+=2;factors.push({n:"Chloride SCC risk",v:"300 SS + chloride environment — SCC possible",s:"red"});}
+      if(f.service.includes("Intermittent")){score+=1;factors.push({n:"Service type",v:"Cyclic — increases CUI susceptibility",s:"amber"});}
+      const envRisk={"Dry / mid-continent":0,"Humid / coastal":1,"Marine / offshore":2,"Near cooling tower / steam vent":2};
+      const er=envRisk[f.env];factors.push({n:"Environment",v:f.env,s:er>=2?"amber":er>=1?"yellow":"green"});score+=er;
+      const condRisk={"Good — no visible damage":0,"Damaged / wet":3,"Unknown":1};
+      const cr=condRisk[f.insul_cond];factors.push({n:"Insulation condition",v:f.insul_cond,s:cr>=3?"red":cr>=1?"yellow":"green"});score+=cr;
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  9:{
+    id:9,name:"HCl corrosion",fullname:"Hydrochloric Acid (HCl) Corrosion",ref:"5.1.1.4",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","400 Series SS","Alloy 400","Titanium","Nickel base alloy"]},
+      {id:"hcl",label:"HCl / chlorides present in stream?",type:"select",options:["No","Yes"]},
+      {id:"water",label:"Free water / condensation present?",type:"select",options:["No","Yes — trace condensate","Yes — liquid water phase"]},
+      {id:"ph",label:"Water phase pH",type:"number",placeholder:"e.g. 3"},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 120"},
+      {id:"oxidizers",label:"Oxidizing agents present (O₂, Fe³⁺, Cu²⁺)?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Titanium")return{signal:"green",factors:[{n:"Material",v:"Titanium — good resistance to dilute HCl per §5.1.1.4.3",s:"green"},{n:"Note",v:"Titanium fails rapidly in dry HCl — confirm wet service",s:"yellow"}]};
+      if(f.mat==="Alloy 400"||f.mat==="Nickel base alloy"){factors.push({n:"Material",v:f.mat+" — good resistance to dilute HCl per §5.1.1.4.3",s:"green"});}
+      else if(f.mat.includes("300 Series")||f.mat.includes("400 Series")){score+=2;factors.push({n:"Material",v:f.mat+" — not usefully resistant to HCl at any concentration per §5.1.1.4.3",s:"red"});}
+      else{score+=2;factors.push({n:"Material",v:f.mat+" — susceptible at pH < 4.5 per §5.1.1.4.3",s:"amber"});}
+      if(f.hcl==="No")return{signal:"green",factors:[{n:"HCl / chlorides",v:"Not present — mechanism cannot activate",s:"green"}]};
+      factors.push({n:"HCl / chlorides",v:"Present",s:"amber"});score+=1;
+      if(f.water==="No"){factors.push({n:"Free water",v:"Not present — dry HCl generally not corrosive",s:"green"});}
+      else if(f.water.includes("trace")){score+=2;factors.push({n:"Free water",v:"Trace condensate — first droplets highly acidic, very high corrosion rates",s:"red"});}
+      else{score+=2;factors.push({n:"Free water",v:"Liquid water phase present — HCl dissolves to form aggressive acid",s:"red"});}
+      const ph=parseFloat(f.ph);
+      if(!isNaN(ph)){if(ph<4.5){score+=3;factors.push({n:"pH",v:ph+" — below 4.5 critical threshold for carbon/low alloy steel",s:"red"});}else if(ph<6){score+=1;factors.push({n:"pH",v:ph+" — mildly acidic",s:"yellow"});}else{factors.push({n:"pH",v:ph+" — acceptable",s:"green"});}}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>100){score+=2;factors.push({n:"Temperature",v:temp+"°C — elevated, corrosion rate increases significantly",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C",s:"green"});}}
+      if(f.oxidizers==="Yes"){score+=2;factors.push({n:"Oxidizing agents",v:"Present — increases corrosion rate, Alloy 400 particularly affected",s:"red"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  10:{
+    id:10,name:"High temp hydrogen attack",fullname:"High Temperature Hydrogen Attack (HTHA)",ref:"5.1.3.1",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","C-0.5Mo steel","1Cr-0.5Mo steel","1.25Cr-0.5Mo steel","2.25Cr-1Mo steel","2.25Cr-1Mo-V steel","5Cr-0.5Mo steel","300 Series SS"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 300"},
+      {id:"h2pp",label:"Hydrogen partial pressure (psia)",type:"number",placeholder:"e.g. 200"},
+      {id:"941check",label:"Operating point checked against API RP 941 curves?",type:"select",options:["Yes — within safe envelope","Yes — at or near curve","Yes — above curve","Not checked"]},
+      {id:"duration",label:"Cumulative service exposure",type:"select",options:["New / short term < 1 year","1–10 years","> 10 years"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="300 Series SS"||f.mat.includes("5Cr"))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible to HTHA at typical refinery conditions per §5.1.3.1.3",s:"green"}]};
+      const matRisk={"Carbon steel":4,"C-0.5Mo steel":4,"1Cr-0.5Mo steel":3,"1.25Cr-0.5Mo steel":3,"2.25Cr-1Mo steel":2,"2.25Cr-1Mo-V steel":1};
+      const mr=matRisk[f.mat]||2;
+      factors.push({n:"Material",v:f.mat+(f.mat==="C-0.5Mo steel"?" — removed from API 941 curves, not recommended for new H₂ service":f.mat==="Carbon steel"?" — least resistant per §5.1.3.1.2":""),s:mr>=4?"red":mr>=3?"amber":mr>=2?"yellow":"green"});score+=Math.min(mr,2);
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>315){score+=3;factors.push({n:"Temperature",v:temp+"°C — elevated HTHA risk range",s:"red"});}else if(temp>260){score+=2;factors.push({n:"Temperature",v:temp+"°C — moderate HTHA risk range",s:"amber"});}else if(temp>200){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching risk threshold",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — below typical HTHA threshold",s:"green"});}}
+      const h2pp=parseFloat(f.h2pp);
+      if(!isNaN(h2pp)){if(h2pp>500){score+=3;factors.push({n:"H₂ partial pressure",v:h2pp+" psia — high",s:"red"});}else if(h2pp>100){score+=2;factors.push({n:"H₂ partial pressure",v:h2pp+" psia — moderate",s:"amber"});}else if(h2pp>50){score+=1;factors.push({n:"H₂ partial pressure",v:h2pp+" psia — low-moderate",s:"yellow"});}else{factors.push({n:"H₂ partial pressure",v:h2pp+" psia — low",s:"green"});}}
+      if(f["941check"].includes("above")){score+=3;factors.push({n:"API RP 941 check",v:"Operating point ABOVE safe envelope — immediate review required",s:"red"});}
+      else if(f["941check"].includes("at or near")){score+=2;factors.push({n:"API RP 941 check",v:"Operating point at or near curve — apply 25–50°F safety margin",s:"amber"});}
+      else if(f["941check"]==="Not checked"){score+=2;factors.push({n:"API RP 941 check",v:"Not checked — verification against API RP 941 curves required",s:"red"});}
+      else{factors.push({n:"API RP 941 check",v:"Within safe operating envelope",s:"green"});}
+      if(f.duration==="> 10 years"){score+=1;factors.push({n:"Service exposure",v:"> 10 years — cumulative exposure increases damage risk",s:"amber"});}
+      else if(f.duration==="1–10 years"){factors.push({n:"Service exposure",v:"1–10 years — monitor per inspection plan",s:"yellow"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  57:{
+    id:57,name:"Titanium hydriding",fullname:"Titanium Hydriding",ref:"5.1.3.2",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel / low alloy steel","300 Series SS","Titanium — pure / alpha alloy","Titanium — alpha-beta alloy","Titanium — beta alloy","Other non-titanium alloy"]},
+      {id:"service",label:"Service environment",type:"select",options:["Sour water / amine unit overhead","H₂ gas atmosphere > 177°C","Cathodic protection service","Neutral pH — no H₂S","Acidic pH < 3","Alkaline pH > 8"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 80"},
+      {id:"galvanic",label:"Titanium in galvanic contact with more active material?",type:"select",options:["No — isolated / all titanium","Yes — contact with carbon steel","Yes — contact with 300 Series SS"]},
+      {id:"cp",label:"Cathodic protection applied?",type:"select",options:["No","Yes — potential > -0.9V SCE","Yes — potential < -0.9V SCE"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(!f.mat.includes("Titanium"))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — titanium hydriding only affects titanium alloys per §5.1.3.2.2",s:"green"}]};
+      if(f.mat.includes("beta")){factors.push({n:"Material",v:"Titanium beta alloy — more tolerant of hydrogen (up to 2000 ppm) per §5.1.3.2.3",s:"yellow"});score+=1;}
+      else{score+=2;factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.3.2.2",s:"amber"});}
+      if(f.service==="Sour water / amine unit overhead"){score+=3;factors.push({n:"Service",v:"Sour water / amine unit overhead — primary damage location per §5.1.3.2.4",s:"red"});}
+      else if(f.service.includes("H₂ gas")){score+=2;factors.push({n:"Service",v:"H₂ gas atmosphere > 177°C — hydriding risk per §5.1.3.2.4",s:"red"});}
+      else if(f.service.includes("Alkaline")||f.service.includes("Acidic")){score+=2;factors.push({n:"Service",v:f.service+" — pH condition triggers hydriding per §5.1.3.2.3",s:"amber"});}
+      else{factors.push({n:"Service",v:"Neutral pH, no H₂S — lower risk",s:"green"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>74){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 74°C critical threshold per §5.1.3.2.3",s:"red"});}else{factors.push({n:"Temperature",v:temp+"°C — below 74°C threshold",s:"green"});}}
+      if(f.galvanic.includes("carbon steel")){score+=2;factors.push({n:"Galvanic contact",v:"Contact with carbon steel — promotes hydriding per §5.1.3.2.3",s:"red"});}
+      else if(f.galvanic.includes("300 Series")){score+=1;factors.push({n:"Galvanic contact",v:"Contact with 300 Series SS — galvanic contribution per §5.1.3.2.3",s:"amber"});}
+      else{factors.push({n:"Galvanic contact",v:"Electrically isolated — galvanic contribution eliminated",s:"green"});}
+      if(f.cp.includes("< -0.9V")){score+=2;factors.push({n:"Cathodic protection",v:"Potential < -0.9V SCE — promotes hydriding per §5.1.3.2.4",s:"red"});}
+      else if(f.cp.includes("> -0.9V")){factors.push({n:"Cathodic protection",v:"Potential > -0.9V SCE — within safe limit",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  38:{
+    id:38,name:"Flue gas dew point corrosion",fullname:"Flue Gas Dew Point Corrosion",ref:"4.3.7",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","300 Series SS — HRSG feedwater heater"]},
+      {id:"fuel_sulfur",label:"Sulfur content in fuel",type:"select",options:["Low — natural gas / clean fuel","Moderate — some sulfur","High — heavy fuel oil / residue / coke"]},
+      {id:"fuel_chloride",label:"Chlorides in fuel / combustion air?",type:"select",options:["No","Yes — low level","Yes — cooling tower drift / significant"]},
+      {id:"metal_temp",label:"Metal surface temperature (°C)",type:"number",placeholder:"e.g. 120"},
+      {id:"location",label:"Equipment location",type:"select",options:["Economizer / heat recovery","Fired heater — stack / back end","HRSG feedwater heater","Boiler convection section"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — susceptible per §4.3.7.2",s:"yellow"});
+      const fuelRisk={"Low — natural gas / clean fuel":0,"Moderate — some sulfur":1,"High — heavy fuel oil / residue / coke":3};
+      const fr=fuelRisk[f.fuel_sulfur];
+      factors.push({n:"Fuel sulfur content",v:f.fuel_sulfur+(f.fuel_sulfur.includes("High")?" — sulfuric acid dewpoint corrosion likely per §4.3.7.3":""),s:fr>=3?"red":fr>=1?"amber":"green"});score+=fr;
+      if(f.fuel_chloride.includes("cooling tower")||f.fuel_chloride.includes("significant")){
+        score+=2;
+        if(f.mat.includes("300 Series")){score+=1;factors.push({n:"Chlorides",v:"Significant chlorides — 300 SS feedwater heaters at risk of OD SCC per §4.3.7.4",s:"red"});}
+        else{factors.push({n:"Chlorides",v:"Significant — HCl dewpoint corrosion possible per §4.3.7.3",s:"amber"});}
+      } else if(f.fuel_chloride==="Yes — low level"){score+=1;factors.push({n:"Chlorides",v:"Low level present",s:"yellow"});}
+      else{factors.push({n:"Chlorides",v:"None identified",s:"green"});}
+      const temp=parseFloat(f.metal_temp);
+      if(!isNaN(temp)){
+        if(temp<54){score+=3;factors.push({n:"Metal temperature",v:temp+"°C — below HCl dewpoint ~54°C, HCl corrosion active per §4.3.7.3",s:"red"});}
+        else if(temp<138){score+=2;factors.push({n:"Metal temperature",v:temp+"°C — below H₂SO₄ dewpoint ~138°C, sulfuric acid corrosion active per §4.3.7.3",s:"red"});}
+        else{factors.push({n:"Metal temperature",v:temp+"°C — above sulfuric acid dewpoint, lower risk",s:"green"});}
+      }
+      if(f.location.includes("Economizer")||f.location.includes("back end")){score+=1;factors.push({n:"Location",v:f.location+" — primary location for dewpoint corrosion per §4.3.7.4",s:"amber"});}
+      else if(f.location.includes("HRSG")){
+        if(f.mat.includes("300 Series")){score+=2;factors.push({n:"Location",v:"HRSG feedwater heater + 300 SS — chloride SCC risk from combustion gas side per §4.3.7.4",s:"red"});}
+        else{score+=1;factors.push({n:"Location",v:"HRSG feedwater heater",s:"yellow"});}
+      }
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  28:{
+    id:28,name:"Cavitation",fullname:"Cavitation",ref:"4.2.15",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Cast iron","Carbon steel","Low alloy steel","Copper / brass","300 Series SS","400 Series SS","Nickel base alloy","Hard surfaced / hardfacing"]},
+      {id:"equip",label:"Equipment type",type:"select",options:["Centrifugal pump casing / impeller","Downstream of control valve / orifice","Heat exchanger tubes","Venturi / restricted flow passage","Piping — turbulent flow zone","Seal / rotating component"]},
+      {id:"npsh",label:"NPSH available vs. required",type:"select",options:["Adequate — NPSH available > required","Marginal — close to required","Inadequate — NPSH available < required","Unknown"]},
+      {id:"temp",label:"Liquid temperature relative to boiling point",type:"select",options:["Well below boiling point","Approaching boiling point","At or near boiling point"]},
+      {id:"indicators",label:"Cavitation indicators present?",type:"select",options:["None","Noise — rattling / pebble sound in pump","Vibration / fluctuating performance","Visual pitting on inspection"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — all common materials susceptible per §4.2.15.2",s:"yellow"});
+      const eqRisk={"Centrifugal pump casing / impeller":3,"Downstream of control valve / orifice":3,"Heat exchanger tubes":2,"Venturi / restricted flow passage":2,"Piping — turbulent flow zone":2,"Seal / rotating component":2};
+      const er=eqRisk[f.equip];
+      factors.push({n:"Equipment type",v:f.equip+" — primary cavitation location per §4.2.15.4",s:er>=3?"red":"amber"});score+=er;
+      if(f.npsh==="Inadequate — NPSH available < required"){score+=4;factors.push({n:"NPSH",v:"Inadequate — bubble formation conditions met per §4.2.15.3",s:"red"});}
+      else if(f.npsh==="Marginal — close to required"){score+=2;factors.push({n:"NPSH",v:"Marginal — risk of cavitation onset per §4.2.15.3",s:"amber"});}
+      else if(f.npsh==="Unknown"){score+=2;factors.push({n:"NPSH",v:"Unknown — NPSH verification required per §4.2.15.3",s:"amber"});}
+      else{factors.push({n:"NPSH",v:"Adequate — cavitation less likely",s:"green"});}
+      if(f.temp==="At or near boiling point"){score+=2;factors.push({n:"Temperature",v:"At / near boiling point — bubble formation highly likely per §4.2.15.3",s:"red"});}
+      else if(f.temp==="Approaching boiling point"){score+=1;factors.push({n:"Temperature",v:"Approaching boiling point — elevated risk per §4.2.15.3",s:"amber"});}
+      else{factors.push({n:"Temperature",v:"Well below boiling point",s:"green"});}
+      if(f.indicators==="Visual pitting on inspection"){score+=3;factors.push({n:"Indicators",v:"Visual pitting confirmed — active cavitation damage per §4.2.15.5",s:"red"});}
+      else if(f.indicators.includes("Noise")||f.indicators.includes("Vibration")){score+=2;factors.push({n:"Indicators",v:f.indicators+" — characteristic cavitation sign per §4.2.15.7",s:"amber"});}
+      else{factors.push({n:"Indicators",v:"None observed",s:"green"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  37:{
+    id:37,name:"HF acid corrosion",fullname:"Hydrofluoric Acid (HF) Corrosion",ref:"5.1.1.6",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel — low RE content","Carbon steel — high RE content","Low alloy steel","300 Series SS","400 Series SS","Alloy 400","Alloy C276","Copper-nickel alloy"]},
+      {id:"hf_conc",label:"HF-in-water concentration (%)",type:"number",placeholder:"e.g. 98"},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 50"},
+      {id:"oxygen",label:"Oxygen / air contamination?",type:"select",options:["No","Yes — trace","Yes — significant"]},
+      {id:"velocity",label:"Flow condition",type:"select",options:["Stagnant / deadleg","Low velocity / normal flow","High velocity / turbulent"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Alloy C276")return{signal:"green",factors:[{n:"Material",v:"Alloy C276 — used where Alloy 400 has cracking problems per §5.1.1.6.6",s:"green"}]};
+      if(f.mat==="300 Series SS"||f.mat==="400 Series SS"||f.mat==="Low alloy steel")
+        return{signal:"red",factors:[{n:"Material",v:f.mat+" — generally NOT suitable for HF service per §5.1.1.6.2",s:"red"}]};
+      if(f.mat==="Alloy 400"){factors.push({n:"Material",v:"Alloy 400 — good resistance but SCC risk with oxygen + moist HF vapors per §5.1.1.6.5",s:"yellow"});}
+      else if(f.mat.includes("high RE")){score+=3;factors.push({n:"Material",v:"Carbon steel high RE — preferential corrosion risk per §5.1.1.6.3",s:"red"});}
+      else{factors.push({n:"Material",v:f.mat+" — widely used per §5.1.1.6.4",s:"yellow"});score+=1;}
+      const conc=parseFloat(f.hf_conc);
+      if(!isNaN(conc)){if(conc>=97){factors.push({n:"HF concentration",v:conc+"% — typical alkylation range 97–99%, protective fluoride scale per §5.1.1.6.3",s:"green"});}
+      else if(conc>=85){score+=2;factors.push({n:"HF concentration",v:conc+"% — decreasing concentration, increasing water content per §5.1.1.6.3",s:"amber"});}
+      else{score+=3;factors.push({n:"HF concentration",v:conc+"% — high water content, loss of protective scale per §5.1.1.6.3",s:"red"});}}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>66){score+=3;factors.push({n:"Temperature",v:temp+"°C — above 66°C, monitor closely, upgrade to Alloy 400 per §5.1.1.6.6",s:"red"});}
+      else if(temp>50){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching 66°C threshold",s:"amber"});}
+      else{factors.push({n:"Temperature",v:temp+"°C — within typical alkylation operating range",s:"green"});}}
+      if(f.oxygen==="Yes — significant"){score+=3;factors.push({n:"Oxygen contamination",v:"Significant — increases CS corrosion rate and promotes Alloy 400 SCC per §5.1.1.6.3",s:"red"});}
+      else if(f.oxygen==="Yes — trace"){score+=1;factors.push({n:"Oxygen contamination",v:"Trace — monitor closely",s:"amber"});}
+      else{factors.push({n:"Oxygen contamination",v:"None — controlled operation",s:"green"});}
+      if(f.velocity==="High velocity / turbulent"){score+=2;factors.push({n:"Velocity",v:"High velocity / turbulent — destroys protective fluoride scale per §5.1.1.6.3",s:"red"});}
+      else if(f.velocity==="Stagnant / deadleg"){score+=2;factors.push({n:"Velocity",v:"Deadleg — high corrosion rates reported in deadlegs per §5.1.1.6.4",s:"red"});}
+      else{factors.push({n:"Velocity",v:"Normal flow",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  40:{
+    id:40,name:"H-stress cracking in HF",fullname:"Hydrogen Stress Cracking in HF",ref:"5.1.2.4",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel — weld hardness < 200 HB","Carbon steel — weld hardness > 200 HB","Low alloy steel","High strength HSLA / B7 bolts","Alloy 400","300 Series SS"]},
+      {id:"hardness",label:"Weld / HAZ hardness",type:"select",options:["< 200 HB — controlled","200–237 HB — borderline","Unknown","> 237 HB (> 22 HRC) — exceeds limit"]},
+      {id:"hf_present",label:"HF acid present at any concentration?",type:"select",options:["No","Yes"]},
+      {id:"stress",label:"Residual / applied tensile stress",type:"select",options:["Low — PWHT'd","Moderate","High — non-PWHT'd / cold formed"]},
+      {id:"pwht",label:"PWHT applied?",type:"select",options:["Yes","No"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Alloy 400")return{signal:"green",factors:[{n:"Material",v:"Alloy 400 — not susceptible to this form of cracking per §5.1.2.4.6",s:"green"}]};
+      if(f.mat==="300 Series SS")return{signal:"green",factors:[{n:"Material",v:"300 Series SS — not listed in affected materials per §5.1.2.4.2",s:"green"}]};
+      if(f.mat.includes("B7 bolts")){score+=3;factors.push({n:"Material",v:"High strength HSLA / B7 bolts — highly susceptible per §5.1.2.4.4",s:"red"});}
+      else if(f.mat.includes("> 200 HB")){score+=2;factors.push({n:"Material",v:"Carbon steel with high hardness welds — susceptible per §5.1.2.4.3",s:"red"});}
+      else{factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.2.4.2",s:"yellow"});score+=1;}
+      if(f.hf_present==="No")return{signal:"green",factors:[{n:"HF present",v:"No HF — mechanism cannot activate",s:"green"}]};
+      factors.push({n:"HF present",v:"Any concentration — cracking possible per §5.1.2.4.4",s:"amber"});score+=1;
+      if(f.hardness==="> 237 HB (> 22 HRC) — exceeds limit"){score+=4;factors.push({n:"Hardness",v:"> 237 HB — highly susceptible, time to failure decreases per §5.1.2.4.3",s:"red"});}
+      else if(f.hardness.includes("200–237")){score+=2;factors.push({n:"Hardness",v:"200–237 HB — borderline, monitor closely",s:"amber"});}
+      else if(f.hardness==="Unknown"){score+=2;factors.push({n:"Hardness",v:"Unknown — hardness testing required per §5.1.2.4.7",s:"amber"});}
+      else{factors.push({n:"Hardness",v:"< 200 HB — controlled per NACE SP0472",s:"green"});}
+      if(f.stress==="High — non-PWHT'd / cold formed"){score+=2;factors.push({n:"Stress",v:"High residual / applied stress — cracking can occur within hours per §5.1.2.4.3",s:"red"});}
+      else if(f.stress==="Moderate"){score+=1;factors.push({n:"Stress",v:"Moderate",s:"yellow"});}
+      else{factors.push({n:"Stress",v:"Low — PWHT applied, residual stress reduced",s:"green"});}
+      if(f.pwht==="No"){score+=1;factors.push({n:"PWHT",v:"Not applied — reduces hardness and residual stress per §5.1.2.4.6",s:"amber"});}
+      else{factors.push({n:"PWHT",v:"Applied — beneficial per §5.1.2.4.6",s:"green"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  53:{
+    id:53,name:"Galvanic corrosion",fullname:"Galvanic Corrosion",ref:"4.3.1",
+    fields:[
+      {id:"mat_anode",label:"More active material (anode)",type:"select",options:["Magnesium / zinc","Aluminum / aluminum alloy","Carbon steel / cast iron","400 Series SS (active)","300 Series SS (active)","Lead / tin","Copper / brass / bronze","Nickel (active)"]},
+      {id:"mat_cathode",label:"More noble material (cathode)",type:"select",options:["Same alloy — no galvanic couple","Carbon steel","300 Series SS (passive)","400 Series SS (passive)","Copper / copper alloy","Nickel (passive)","Titanium","Gold / platinum / graphite"]},
+      {id:"electrolyte",label:"Electrolyte present?",type:"select",options:["No — dry service","Yes — moisture / humidity","Yes — aqueous / water phase","Yes — seawater / brackish water","Yes — conductive soil"]},
+      {id:"area_ratio",label:"Anode to cathode area ratio",type:"select",options:["Large anode / small cathode — favourable","Equal areas","Small anode / large cathode — unfavourable"]},
+      {id:"separation",label:"Materials electrically separated / insulated?",type:"select",options:["Yes — insulating gaskets / sleeves","No — direct metal contact"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat_cathode==="Same alloy — no galvanic couple")
+        return{signal:"green",factors:[{n:"Galvanic couple",v:"No dissimilar metal couple — galvanic corrosion cannot occur",s:"green"}]};
+      if(f.electrolyte==="No — dry service")
+        return{signal:"green",factors:[{n:"Electrolyte",v:"Dry service — no electrolyte, galvanic cell cannot form per §4.3.1.3",s:"green"}]};
+      factors.push({n:"Anode material",v:f.mat_anode,s:"amber"});
+      factors.push({n:"Cathode material",v:f.mat_cathode,s:"yellow"});
+      const elecRisk={"Yes — moisture / humidity":1,"Yes — aqueous / water phase":2,"Yes — seawater / brackish water":3,"Yes — conductive soil":2};
+      const er=elecRisk[f.electrolyte]||1;
+      factors.push({n:"Electrolyte",v:f.electrolyte,s:er>=3?"red":er>=2?"amber":"yellow"});score+=er;
+      if(f.area_ratio.includes("Small anode")){score+=3;factors.push({n:"Area ratio",v:"Small anode / large cathode — high current density on anode, accelerated corrosion per §4.3.1.3",s:"red"});}
+      else if(f.area_ratio.includes("Equal")){score+=1;factors.push({n:"Area ratio",v:"Equal areas — moderate risk",s:"yellow"});}
+      else{factors.push({n:"Area ratio",v:"Large anode / small cathode — favourable ratio per §4.3.1.3",s:"green"});}
+      if(f.separation==="No — direct metal contact"){score+=2;factors.push({n:"Electrical insulation",v:"No separation — electrical path complete, galvanic current flows per §4.3.1.6",s:"red"});}
+      else{factors.push({n:"Electrical insulation",v:"Insulating gaskets/sleeves — electrical path broken",s:"green"});}
+      return{signal:score>=6?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  4:{
+    id:4,name:"High temp H₂/H₂S corrosion",fullname:"High Temperature H₂/H₂S Corrosion",ref:"5.1.1.5",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","C-0.5Mo / 1Cr-0.5Mo","2.25Cr-1Mo","5Cr-0.5Mo","7Cr-1Mo","9Cr-1Mo","300 Series SS"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 300"},
+      {id:"h2s",label:"H₂S concentration in stream",type:"select",options:["Negligible — < 0.1 mol%","Low — 0.1–1 mol%","Moderate — 1–5 mol%","High — > 5 mol%"]},
+      {id:"h2",label:"Hydrogen present?",type:"select",options:["No","Yes"]},
+      {id:"location",label:"Location",type:"select",options:["Upstream of H₂ injection point","Downstream of H₂ injection point","Hot recycle / effluent stream","Heater tube / furnace"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="300 Series SS")return{signal:"green",factors:[{n:"Material",v:"300 Series SS — highly resistant per §5.1.1.5.2",s:"green"}]};
+      const matRisk={"Carbon steel":3,"C-0.5Mo / 1Cr-0.5Mo":3,"2.25Cr-1Mo":2,"5Cr-0.5Mo":2,"7Cr-1Mo":1,"9Cr-1Mo":1};
+      const mr=matRisk[f.mat]||2;
+      factors.push({n:"Material",v:f.mat,s:mr>=3?"red":mr>=2?"amber":"yellow"});score+=Math.min(mr,2);
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>370){score+=3;factors.push({n:"Temperature",v:temp+"°C — significant H₂/H₂S corrosion rate",s:"red"});}else if(temp>260){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 260°C onset per §5.1.1.5.1",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — below 260°C onset",s:"green"});}}
+      const h2sRisk={"Negligible — < 0.1 mol%":0,"Low — 0.1–1 mol%":1,"Moderate — 1–5 mol%":2,"High — > 5 mol%":3};
+      const hr=h2sRisk[f.h2s];
+      factors.push({n:"H₂S concentration",v:f.h2s,s:hr>=3?"red":hr>=2?"amber":hr>=1?"yellow":"green"});score+=hr;
+      if(f.h2==="Yes"){score+=2;factors.push({n:"Hydrogen present",v:"H₂ significantly increases sulfidation rate per §5.1.1.5.1",s:"red"});}
+      else{factors.push({n:"Hydrogen present",v:"No H₂ — pure sulfidation, lower rate",s:"green"});}
+      if(f.location==="Downstream of H₂ injection point"){score+=1;factors.push({n:"Location",v:"Downstream of H₂ injection — noticeable corrosion increase per §5.1.1.5.4",s:"amber"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  22:{
+    id:22,name:"Amine cracking",fullname:"Amine Stress Corrosion Cracking (Amine Cracking)",ref:"5.1.2.2",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Alloy 400"]},
+      {id:"amine_type",label:"Amine type",type:"select",options:["MEA (monoethanolamine)","DGA (diglycolamine)","DEA (diethanolamine)","MDEA (methyldiethanolamine)","DIPA / ADIP","Mixed / unknown"]},
+      {id:"service",label:"Amine service",type:"select",options:["Lean amine","Rich amine","Amine carryover area"]},
+      {id:"pwht",label:"PWHT applied per API RP 945?",type:"select",options:["Yes — all welds PWHT'd","Partial — some welds not PWHT'd","No — non-PWHT'd equipment"]},
+      {id:"steamout",label:"Steamout of non-PWHT'd equipment performed?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="300 Series SS"||f.mat==="Alloy 400")
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — resistant alternative to carbon steel per §5.1.2.2.6",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.2.2.2",s:"amber"});score+=1;
+      const amineRisk={"MEA (monoethanolamine)":3,"DGA (diglycolamine)":2,"DEA (diethanolamine)":2,"MDEA (methyldiethanolamine)":1,"DIPA / ADIP":1,"Mixed / unknown":2};
+      const ar=amineRisk[f.amine_type];
+      factors.push({n:"Amine type",v:f.amine_type+(f.amine_type.includes("MEA")?" — most aggressive per §5.1.2.2.3":""),s:ar>=3?"red":ar>=2?"amber":"yellow"});score+=ar;
+      if(f.service==="Lean amine"){score+=2;factors.push({n:"Service",v:"Lean amine — most commonly associated with amine cracking per §5.1.2.2.3",s:"red"});}
+      else if(f.service==="Amine carryover area"){score+=2;factors.push({n:"Service",v:"Amine carryover — cracking reported even at low concentrations per §5.1.2.2.3",s:"amber"});}
+      else{score+=1;factors.push({n:"Service",v:"Rich amine — cracking more likely wet H₂S related, see DM #2",s:"yellow"});}
+      if(f.pwht==="No — non-PWHT'd equipment"){score+=3;factors.push({n:"PWHT",v:"Not applied — primary prevention measure absent per §5.1.2.2.6",s:"red"});}
+      else if(f.pwht.includes("Partial")){score+=2;factors.push({n:"PWHT",v:"Partial — non-PWHT'd welds remain susceptible",s:"amber"});}
+      else{factors.push({n:"PWHT",v:"All welds PWHT'd per API RP 945 — key prevention",s:"green"});}
+      if(f.steamout==="Yes"){score+=2;factors.push({n:"Steamout",v:"Non-PWHT'd equipment steamout — cracking reported per §5.1.2.2.3",s:"red"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  31:{
+    id:31,name:"Brittle fracture",fullname:"Brittle Fracture",ref:"4.2.7",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel — modern (post-1987)","Carbon steel — older (pre-1987)","Low alloy steel","400 Series SS","300 Series SS / austenitic","High toughness alloy"]},
+      {id:"temp",label:"Minimum operating / startup temperature (°C)",type:"number",placeholder:"e.g. 10"},
+      {id:"wall",label:"Wall thickness",type:"select",options:["Thin < 25mm","Moderate 25–75mm","Heavy wall > 75mm"]},
+      {id:"flaws",label:"Known flaws / defects present?",type:"select",options:["No — clean inspection","Possible — not confirmed","Yes — confirmed flaws"]},
+      {id:"embrittled",label:"Prior embrittlement mechanism active?",type:"select",options:["No","Yes — temper embrittlement","Yes — sigma phase","Yes — 885°F embrittlement"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat.includes("300 Series")||f.mat.includes("High toughness"))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible to brittle fracture per §4.2.7.2",s:"green"}]};
+      if(f.mat.includes("pre-1987")){score+=2;factors.push({n:"Material",v:"Older carbon steel pre-1987 — limited notch toughness requirements per §4.2.7.4",s:"red"});}
+      else if(f.mat.includes("400 Series")){score+=2;factors.push({n:"Material",v:"400 Series SS — susceptible per §4.2.7.2",s:"amber"});}
+      else{score+=1;factors.push({n:"Material",v:f.mat,s:"yellow"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp<0){score+=3;factors.push({n:"Temperature",v:temp+"°C — below zero, below ductile-to-brittle transition for many steels",s:"red"});}else if(temp<20){score+=2;factors.push({n:"Temperature",v:temp+"°C — at or near ambient transition temperature",s:"amber"});}else if(temp<50){score+=1;factors.push({n:"Temperature",v:temp+"°C — low ambient, monitor during cold startups",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — above transition concern range",s:"green"});}}
+      if(f.wall.includes("Heavy")){score+=2;factors.push({n:"Wall thickness",v:"Heavy wall > 75mm — higher constraint, lower toughness per §4.2.7.3",s:"red"});}
+      else if(f.wall.includes("Moderate")){score+=1;factors.push({n:"Wall thickness",v:"Moderate section",s:"yellow"});}
+      if(f.flaws==="Yes — confirmed flaws"){score+=3;factors.push({n:"Known flaws",v:"Confirmed — brittle fracture risk is event-driven per §4.2.7.3",s:"red"});}
+      else if(f.flaws.includes("Possible")){score+=1;factors.push({n:"Known flaws",v:"Possible — FFS assessment per API 579 recommended",s:"amber"});}
+      else{factors.push({n:"Known flaws",v:"None confirmed",s:"green"});}
+      if(f.embrittled!=="No"){score+=2;factors.push({n:"Prior embrittlement",v:f.embrittled+" — drastically reduces toughness per §4.2.7.3",s:"red"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  45:{
+    id:45,name:"Amine corrosion",fullname:"Amine Corrosion",ref:"5.1.1.1",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS"]},
+      {id:"amine_type",label:"Amine type",type:"select",options:["MEA — most aggressive","DGA","DEA","MDEA — least aggressive","Mixed / unknown"]},
+      {id:"service",label:"Service type",type:"select",options:["Lean amine — low temp","Rich amine — hot","Regenerator reboiler","Lean/rich heat exchanger","Overhead condenser / reflux"]},
+      {id:"temp",label:"Process temperature (°C)",type:"number",placeholder:"e.g. 120"},
+      {id:"velocity",label:"Flow velocity",type:"select",options:["Low < 3 fps — lean amine","Within limits 3–6 fps rich / 20 fps lean","High — exceeds velocity limits","Turbulent / 2-phase flow"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="300 Series SS")return{signal:"green",factors:[{n:"Material",v:"300 Series SS — highly resistant per §5.1.1.1.2",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.1.1.2",s:"amber"});score+=1;
+      const amineRisk={"MEA — most aggressive":3,"DGA":2,"DEA":2,"MDEA — least aggressive":1,"Mixed / unknown":2};
+      const ar=amineRisk[f.amine_type];
+      factors.push({n:"Amine type",v:f.amine_type+" — aggressiveness ranking per §5.1.1.1.3",s:ar>=3?"red":ar>=2?"amber":"yellow"});score+=ar;
+      const svcRisk={"Lean amine — low temp":0,"Rich amine — hot":2,"Regenerator reboiler":3,"Lean/rich heat exchanger":2,"Overhead condenser / reflux":2};
+      const sv=svcRisk[f.service];
+      factors.push({n:"Service",v:f.service+(f.service.includes("Regenerator")?" — highest temp and turbulence per §5.1.1.1.4":""),s:sv>=3?"red":sv>=2?"amber":"green"});score+=sv;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>104){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 104°C, acid gas flashing risk per §5.1.1.1.3",s:"red"});}else if(temp>80){score+=1;factors.push({n:"Temperature",v:temp+"°C — elevated, corrosion increases with temperature",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — below flashing threshold",s:"green"});}}
+      if(f.velocity==="High — exceeds velocity limits"||f.velocity.includes("Turbulent")){score+=2;factors.push({n:"Velocity",v:f.velocity+" — localized loss in thickness per §5.1.1.1.3",s:"red"});}
+      else if(f.velocity.includes("Within")){factors.push({n:"Velocity",v:"Within limits — acceptable per §5.1.1.1.3",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  25:{
+    id:25,name:"Hydrogen embrittlement",fullname:"Hydrogen Embrittlement (HE)",ref:"4.5.6",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel / low alloy steel (low hardness)","Carbon steel / low alloy steel (hardened / HAZ)","400 Series SS","High strength steel (> 90 ksi)","Precipitation hardenable SS","300 Series SS","Nickel base alloy"]},
+      {id:"h2_source",label:"Hydrogen source",type:"select",options:["None identified","Welding (wet / high moisture electrodes)","High temp H₂ gas service","Wet H₂S / HF acid service","Acid cleaning / pickling","Cathodic protection"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 50"},
+      {id:"stress",label:"Stress level",type:"select",options:["Low — well below yield","Moderate","High — residual welding stress / applied load"]},
+      {id:"pwht",label:"PWHT applied to welds?",type:"select",options:["Yes","No","N/A"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="300 Series SS"||f.mat==="Nickel base alloy")return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible to HE per §4.5.6.2",s:"green"}]};
+      const matRisk={"Carbon steel / low alloy steel (low hardness)":1,"Carbon steel / low alloy steel (hardened / HAZ)":2,"400 Series SS":2,"High strength steel (> 90 ksi)":3,"Precipitation hardenable SS":3};
+      const mr=matRisk[f.mat]||2;
+      factors.push({n:"Material",v:f.mat+(f.mat.includes("90 ksi")?" — as strength increases susceptibility increases per §4.5.6.3":""),s:mr>=3?"red":mr>=2?"amber":"yellow"});score+=mr;
+      if(f.h2_source==="None identified")return{signal:"green",factors:[{n:"Hydrogen source",v:"None identified — HE requires hydrogen charging",s:"green"}]};
+      const srcRisk={"Welding (wet / high moisture electrodes)":2,"High temp H₂ gas service":2,"Wet H₂S / HF acid service":3,"Acid cleaning / pickling":2,"Cathodic protection":2};
+      const sr=srcRisk[f.h2_source]||1;
+      factors.push({n:"Hydrogen source",v:f.h2_source,s:sr>=3?"red":sr>=2?"amber":"yellow"});score+=sr;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp<=149){score+=2;factors.push({n:"Temperature",v:temp+"°C — HE most pronounced at ambient to 149°C per §4.5.6.3",s:"red"});}else{factors.push({n:"Temperature",v:temp+"°C — HE effect decreases above 149°C",s:"green"});}}
+      if(f.stress==="High — residual welding stress / applied load"){score+=2;factors.push({n:"Stress level",v:"High — notches and residual stresses promote cracking per §4.5.6.3",s:"red"});}
+      else if(f.stress==="Moderate"){score+=1;factors.push({n:"Stress level",v:"Moderate",s:"yellow"});}
+      else{factors.push({n:"Stress level",v:"Low",s:"green"});}
+      if(f.pwht==="No"&&(f.mat.includes("Carbon")||f.mat.includes("low alloy"))){score+=1;factors.push({n:"PWHT",v:"Not applied — HAZ hardness may exceed 235 BHN per §4.5.6.4",s:"amber"});}
+      else if(f.pwht==="Yes"){factors.push({n:"PWHT",v:"Applied — reduces hardness and residual stress",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  49:{
+    id:49,name:"Cooling water corrosion",fullname:"Cooling Water Corrosion",ref:"4.3.4",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","300 Series SS","Copper alloy / brass","Aluminum alloy","Titanium","Nickel base alloy"]},
+      {id:"water_type",label:"Cooling water type",type:"select",options:["Fresh water — treated","Brackish water","Salt water / seawater","Recirculated — open cooling tower","Recirculated — closed loop"]},
+      {id:"temp",label:"Process side inlet temperature (°C)",type:"number",placeholder:"e.g. 80"},
+      {id:"velocity",label:"Water side velocity (fps)",type:"number",placeholder:"e.g. 3"},
+      {id:"treatment",label:"Chemical treatment program",type:"select",options:["Active — pH + biocide + corrosion inhibitor","Partial — pH control only","None / inadequate"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Titanium")return{signal:"green",factors:[{n:"Material",v:"Titanium — highly resistant except hydriding risk above 82°C with anodic material per §4.3.4.3",s:"green"}]};
+      const matRisk={"Carbon steel":3,"Copper alloy / brass":2,"Aluminum alloy":2,"300 Series SS":1,"Nickel base alloy":0};
+      const mr=matRisk[f.mat]||1;
+      if(mr===0)return{signal:"green",factors:[{n:"Material",v:f.mat+" — highly resistant",s:"green"}]};
+      factors.push({n:"Material",v:f.mat,s:mr>=3?"red":mr>=2?"amber":"yellow"});score+=mr;
+      const wtRisk={"Fresh water — treated":0,"Recirculated — closed loop":0,"Recirculated — open cooling tower":1,"Brackish water":2,"Salt water / seawater":3};
+      const wr=wtRisk[f.water_type]||1;
+      factors.push({n:"Water type",v:f.water_type,s:wr>=3?"red":wr>=2?"amber":wr>=1?"yellow":"green"});score+=wr;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>60){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 60°C scaling potential per §4.3.4.3",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — below scaling threshold",s:"green"});}}
+      const vel=parseFloat(f.velocity);
+      if(!isNaN(vel)){if(vel<1){score+=3;factors.push({n:"Velocity",v:vel+" fps — below 1 fps, fouling and sedimentation per §4.3.4.3",s:"red"});}else if(vel<3){score+=1;factors.push({n:"Velocity",v:vel+" fps — below 3 fps (1 m/s) minimum per §4.3.4.3",s:"yellow"});}else{factors.push({n:"Velocity",v:vel+" fps — adequate flow",s:"green"});}}
+      if(f.treatment.includes("None")){score+=2;factors.push({n:"Chemical treatment",v:"None / inadequate — accelerated corrosion and fouling per §4.3.4.6",s:"red"});}
+      else if(f.treatment.includes("Partial")){score+=1;factors.push({n:"Chemical treatment",v:"Partial program — gaps in protection",s:"amber"});}
+      else{factors.push({n:"Chemical treatment",v:"Active program in place",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  54:{
+    id:54,name:"Mechanical fatigue",fullname:"Mechanical Fatigue",ref:"4.2.16",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel / low alloy steel","300 Series SS","400 Series SS","Aluminum alloy","Titanium","Nickel base alloy"]},
+      {id:"loading",label:"Cyclic loading type",type:"select",options:["Thermal cycling only","Mechanical vibration","Pressure cycling","Rotating shaft / equipment","Multiple — thermal + mechanical"]},
+      {id:"stress_conc",label:"Stress concentrations present?",type:"select",options:["None — smooth design","Minor — weld toe / small notch","Significant — sharp corners / keyways / thread roots","Severe — cracks / flaws present"]},
+      {id:"cycles",label:"Estimated cycle frequency",type:"select",options:["Very low — annual shutdowns only","Low — monthly cycling","Moderate — daily cycling","High — continuous / frequent cycling"]},
+      {id:"corrosion",label:"Corrosive environment present?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — all alloys susceptible per §4.2.16.2",s:"yellow"});
+      const loadRisk={"Thermal cycling only":1,"Mechanical vibration":2,"Pressure cycling":1,"Rotating shaft / equipment":2,"Multiple — thermal + mechanical":3};
+      const lr=loadRisk[f.loading];
+      factors.push({n:"Loading type",v:f.loading,s:lr>=3?"red":lr>=2?"amber":"yellow"});score+=lr;
+      const scRisk={"None — smooth design":0,"Minor — weld toe / small notch":1,"Significant — sharp corners / keyways / thread roots":2,"Severe — cracks / flaws present":3};
+      const sc=scRisk[f.stress_conc];
+      factors.push({n:"Stress concentrations",v:f.stress_conc+" — fatigue cracks initiate at stress raisers per §4.2.16.3",s:sc>=3?"red":sc>=2?"amber":sc>=1?"yellow":"green"});score+=sc;
+      const cycRisk={"Very low — annual shutdowns only":0,"Low — monthly cycling":1,"Moderate — daily cycling":2,"High — continuous / frequent cycling":3};
+      const cy=cycRisk[f.cycles];
+      factors.push({n:"Cycle frequency",v:f.cycles,s:cy>=3?"red":cy>=2?"amber":cy>=1?"yellow":"green"});score+=cy;
+      if(f.corrosion==="Yes"){score+=2;factors.push({n:"Corrosive environment",v:"Present — corrosion fatigue significantly reduces fatigue life",s:"red"});}
+      else{factors.push({n:"Corrosive environment",v:"Not present — pure mechanical fatigue",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  59:{
+    id:59,name:"Metal dusting",fullname:"Metal Dusting",ref:"4.4.5",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Low alloy steel","300 Series SS","Nickel base alloy","Heat resisting alloy (HK/HP)"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 650"},
+      {id:"env",label:"Process gas environment",type:"select",options:["Inert / steam — non-carburizing","H₂ + hydrocarbon (reforming)","CO / CO₂ + H₂ rich gas","Methane / ethane pyrolysis","Reducing gas — low O₂ and H₂S"]},
+      {id:"h2s",label:"H₂S present in stream?",type:"select",options:["Yes — sufficient level","Yes — low / intermittent","No — sweet service"]},
+      {id:"pitting",label:"Pitting or dust deposits observed?",type:"select",options:["No","Suspected","Yes — confirmed pits / carbon dust"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — no alloy immune under all conditions per §4.4.5.2",s:"yellow"});
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>=482&&temp<=816){score+=3;factors.push({n:"Temperature",v:temp+"°C — within 482–816°C metal dusting range per §4.4.5.3",s:"red"});}else if(temp>400&&temp<482){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching metal dusting range",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — outside primary metal dusting range",s:"green"});}}
+      if(f.env==="Inert / steam — non-carburizing")return{signal:"green",factors:[...factors,{n:"Environment",v:"Non-carburizing — metal dusting cannot occur",s:"green"}]};
+      const envRisk={"H₂ + hydrocarbon (reforming)":2,"CO / CO₂ + H₂ rich gas":3,"Methane / ethane pyrolysis":2,"Reducing gas — low O₂ and H₂S":3};
+      const er=envRisk[f.env]||2;
+      factors.push({n:"Environment",v:f.env+" — carburizing conditions present per §4.4.5.3",s:er>=3?"red":"amber"});score+=er;
+      if(f.h2s==="No — sweet service"){score+=2;factors.push({n:"H₂S present",v:"No H₂S — sulfide protection absent, metal dusting risk increases per §4.4.5.6",s:"red"});}
+      else if(f.h2s.includes("low")){score+=1;factors.push({n:"H₂S level",v:"Low / intermittent — insufficient protection, even brief H₂S drop causes damage",s:"amber"});}
+      else{factors.push({n:"H₂S present",v:"Sufficient level — forms protective sulfide per §4.4.5.6",s:"green"});}
+      if(f.pitting==="Yes — confirmed pits / carbon dust"){score+=3;factors.push({n:"Physical indicators",v:"Confirmed pitting / carbon dust — active metal dusting per §4.4.5.5",s:"red"});}
+      else if(f.pitting==="Suspected"){score+=2;factors.push({n:"Physical indicators",v:"Suspected — filter effluent for metal particles per §4.4.5.7",s:"amber"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  13:{
+    id:13,name:"Sour water corrosion (acidic)",fullname:"Sour Water Corrosion (Acidic)",ref:"5.1.1.10",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","300 Series SS","Copper alloy","Nickel base alloy"]},
+      {id:"h2s",label:"H₂S present in water?",type:"select",options:["No","Yes"]},
+      {id:"ph",label:"Sour water pH",type:"number",placeholder:"e.g. 5.5"},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 60"},
+      {id:"oxygen",label:"Oxygen / oxidants present?",type:"select",options:["No","Yes"]},
+      {id:"co2",label:"CO₂ present?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["Copper alloy","Nickel base alloy"].includes(f.mat))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — generally resistant to acid sour water per §5.1.1.10.2",s:"green"}]};
+      if(f.mat==="300 Series SS"){factors.push({n:"Material",v:"300 Series SS — resistant to general corrosion, pitting / CSCC risk per §5.1.1.10.5",s:"yellow"});score+=1;}
+      else{factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.1.10.2",s:"amber"});score+=1;}
+      if(f.h2s==="No")return{signal:"green",factors:[{n:"H₂S present",v:"No — mechanism cannot activate",s:"green"}]};
+      factors.push({n:"H₂S present",v:"Confirmed",s:"amber"});score+=1;
+      const ph=parseFloat(f.ph);
+      if(!isNaN(ph)){
+        if(ph<4.5){score+=3;factors.push({n:"pH",v:ph+" — below 4.5, strong acid present — primary corrosion concern per §5.1.1.10.3",s:"red"});}
+        else if(ph<=7){score+=2;factors.push({n:"pH",v:ph+" — within 4.5–7.0 active sour water range per §5.1.1.10.1",s:"amber"});}
+        else{score+=1;factors.push({n:"pH",v:ph+" — above 7.0, alkaline sour water — see DM #7 instead",s:"yellow"});}
+      }
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){
+        if(temp>60){score+=2;factors.push({n:"Temperature",v:temp+"°C — elevated, H₂S concentration decreases but corrosion rate increases per §5.1.1.10.3",s:"amber"});}
+        else{factors.push({n:"Temperature",v:temp+"°C",s:"green"});}
+      }
+      if(f.oxygen==="Yes"){score+=2;factors.push({n:"Oxygen / oxidants",v:"Present — increases corrosion, typically causes pitting per §5.1.1.10.3",s:"red"});}
+      if(f.co2==="Yes"){score+=1;factors.push({n:"CO₂",v:"Present — lowers pH further, carbonate SCC possible per §5.1.1.10.5",s:"amber"});}
+      return{signal:score>=7?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  14:{
+    id:14,name:"Refractory degradation",fullname:"Refractory Degradation",ref:"4.2.18",
+    fields:[
+      {id:"refractory_type",label:"Refractory type",type:"select",options:["Insulating ceramic fibre","Castable refractory","Refractory brick","Plastic refractory"]},
+      {id:"service",label:"Service environment",type:"select",options:["FCC reactor / regenerator","Sulfur plant / waste heat boiler","Fired heater firebox","Coker / high temp piping","Other"]},
+      {id:"anchor",label:"Anchor material compatible with base metal?",type:"select",options:["Yes — verified","Unknown","No — mismatch identified"]},
+      {id:"condition",label:"Current refractory condition",type:"select",options:["Good — no visible damage","Minor cracking","Spalling / lift-off observed","Erosion / thinning noted","Coke behind refractory"]},
+      {id:"dryout",label:"Dryout / cure schedule followed?",type:"select",options:["Yes","Unknown","No"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.service==="FCC reactor / regenerator"){score+=1;factors.push({n:"Service",v:"FCC reactor / regenerator — primary location per §4.2.18.4",s:"amber"});}
+      else{factors.push({n:"Service",v:f.service,s:"yellow"});}
+      const condRisk={"Good — no visible damage":0,"Minor cracking":1,"Spalling / lift-off observed":3,"Erosion / thinning noted":3,"Coke behind refractory":3};
+      const cr=condRisk[f.condition];factors.push({n:"Refractory condition",v:f.condition,s:cr>=3?"red":cr>=1?"amber":"green"});score+=cr;
+      if(f.anchor==="No — mismatch identified"){score+=2;factors.push({n:"Anchor compatibility",v:"Mismatch — differential expansion will cause damage per §4.2.18.3",s:"red"});}
+      else if(f.anchor==="Unknown"){score+=1;factors.push({n:"Anchor compatibility",v:"Unknown — verification required",s:"amber"});}
+      else{factors.push({n:"Anchor compatibility",v:"Verified compatible",s:"green"});}
+      if(f.dryout==="No"){score+=2;factors.push({n:"Dryout schedule",v:"Not followed — premature damage likely per §4.2.18.3",s:"red"});}
+      else if(f.dryout==="Unknown"){score+=1;factors.push({n:"Dryout schedule",v:"Unknown",s:"amber"});}
+      else{factors.push({n:"Dryout schedule",v:"Followed per manufacturer specs",s:"green"});}
+      return{signal:score>=6?"red":score>=3?"amber":score>=1?"yellow":"green",factors};
+    }
+  },
+  15:{
+    id:15,name:"Graphitization",fullname:"Graphitization",ref:"4.2.1",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","C-0.5Mo steel","Mn-0.5Mo steel","1Cr-0.5Mo or higher","300 Series SS"]},
+      {id:"temp",label:"Long-term operating temperature (°C)",type:"number",placeholder:"e.g. 470"},
+      {id:"duration",label:"Cumulative service time at temperature",type:"select",options:["< 5 years","5–20 years","20–40 years","> 40 years"]},
+      {id:"location",label:"Component location",type:"select",options:["Weld heat-affected zone (HAZ)","Base metal away from welds","Furnace tube","Hot wall piping / vessel"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat.includes("1Cr")||f.mat.includes("300 Series"))return{signal:"green",factors:[{n:"Material",v:f.mat+" — Cr prevents graphitization per §4.2.1.3",s:"green"}]};
+      const matRisk={"Carbon steel":2,"C-0.5Mo steel":3,"Mn-0.5Mo steel":2};
+      const mr=matRisk[f.mat]||2;factors.push({n:"Material",v:f.mat+(f.mat==="C-0.5Mo steel"?" — most susceptible":""),s:mr>=3?"red":"amber"});score+=mr;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>538){score+=3;factors.push({n:"Temperature",v:temp+"°C — severe graphitization in < 5 years",s:"red"});}else if(temp>454){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 454°C active range",s:"amber"});}else if(temp>427){score+=1;factors.push({n:"Temperature",v:temp+"°C — at 427°C onset threshold",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — below onset",s:"green"});}}
+      const durRisk={"< 5 years":0,"5–20 years":1,"20–40 years":2,"> 40 years":3};
+      factors.push({n:"Service duration",v:f.duration,s:durRisk[f.duration]>=3?"red":durRisk[f.duration]>=2?"amber":durRisk[f.duration]>=1?"yellow":"green"});score+=durRisk[f.duration];
+      if(f.location.includes("HAZ")){score+=1;factors.push({n:"Location",v:"Weld HAZ — eyebrow graphitization most damaging form per §4.2.1.3",s:"amber"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  16:{
+    id:16,name:"Temper embrittlement",fullname:"Temper Embrittlement",ref:"4.2.3",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","C-0.5Mo / 1Cr-0.5Mo / 1.25Cr-0.5Mo","2.25Cr-1Mo steel","3Cr-1Mo steel","Cr-Mo-V rotor steel","300 Series SS"]},
+      {id:"temp",label:"Long-term operating temperature (°C)",type:"number",placeholder:"e.g. 450"},
+      {id:"vintage",label:"Material vintage",type:"select",options:["Post-1972 — modern low-impurity","Pre-1972 or unknown"]},
+      {id:"cold_startup",label:"Cold startups: MPT procedure followed?",type:"select",options:["Yes — MPT procedure followed","No — pressurised cold","Unknown"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Carbon steel"||f.mat==="300 Series SS")return{signal:"green",factors:[{n:"Material",v:f.mat+" — not significantly affected per §4.2.3.2",s:"green"}]};
+      if(f.mat.includes("C-0.5Mo")||f.mat.includes("1Cr")||f.mat.includes("1.25Cr"))return{signal:"yellow",factors:[{n:"Material",v:f.mat+" — not significantly affected, but other HT mechanisms apply",s:"yellow"}]};
+      const matRisk={"2.25Cr-1Mo steel":3,"3Cr-1Mo steel":2,"Cr-Mo-V rotor steel":3};
+      const mr=matRisk[f.mat]||2;factors.push({n:"Material",v:f.mat,s:mr>=3?"red":"amber"});score+=mr;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>=343&&temp<=577){score+=3;factors.push({n:"Temperature",v:temp+"°C — within 343–577°C embrittlement range",s:"red"});}else if(temp>300&&temp<343){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching embrittlement range",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — outside embrittlement range",s:"green"});}}
+      if(f.vintage.includes("Pre-1972")){score+=2;factors.push({n:"Vintage",v:"Pre-1972 — particularly susceptible per §4.2.3.2",s:"red"});}
+      else{factors.push({n:"Vintage",v:"Post-1972 — modern low-impurity",s:"green"});}
+      if(f.cold_startup==="No — pressurised cold"){score+=2;factors.push({n:"Cold startup",v:"Pressurised cold — brittle fracture risk per §4.2.3.6",s:"red"});}
+      else if(f.cold_startup==="Unknown"){score+=1;factors.push({n:"Cold startup",v:"Unknown — MPT procedure verification required",s:"amber"});}
+      else{factors.push({n:"Cold startup",v:"MPT procedure followed",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  17:{
+    id:17,name:"Decarburization",fullname:"Decarburization",ref:"4.4.4",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel (C-Mo)","Cr-Mo steel (1Cr+)","300 Series SS"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 500"},
+      {id:"env",label:"Gas phase environment",type:"select",options:["Inert / steam","Hydrogen rich (H₂ service)","Low carbon activity gas","Oxidising"]},
+      {id:"htha_link",label:"High temperature hydrogen service?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat.includes("Cr-Mo")||f.mat.includes("300 Series")){factors.push({n:"Material",v:f.mat+" — more stable carbides per §4.4.4.6",s:"yellow"});}
+      else{score+=2;factors.push({n:"Material",v:f.mat+" — susceptible per §4.4.4.2",s:"amber"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>600){score+=3;factors.push({n:"Temperature",v:temp+"°C — elevated decarburization rate",s:"red"});}else if(temp>450){score+=2;factors.push({n:"Temperature",v:temp+"°C — moderate risk",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C",s:"green"});}}
+      if(f.env==="Hydrogen rich (H₂ service)"){score+=3;factors.push({n:"Environment",v:"H₂ rich — linked to HTHA per §4.4.4.3",s:"red"});}
+      else if(f.env==="Low carbon activity gas"){score+=2;factors.push({n:"Environment",v:"Low carbon activity — carbon diffuses from steel per §4.4.4.3",s:"amber"});}
+      else if(f.env.includes("Oxidising")){factors.push({n:"Environment",v:"Oxidising — surface decarburization possible",s:"yellow"});}
+      else{factors.push({n:"Environment",v:"Inert / steam — lower risk",s:"green"});}
+      if(f.htha_link==="Yes"){score+=1;factors.push({n:"H₂ service",v:"HTHA assessment also recommended — see DM #10",s:"amber"});}
+      return{signal:score>=6?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  26:{
+    id:26,name:"Steam blanketing",fullname:"Steam Blanketing (DNB)",ref:"4.2.11",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS"]},
+      {id:"equip",label:"Equipment type",type:"select",options:["Fired boiler waterwall tube","Waste heat boiler (FCC / sulfur plant)","Superheater / reheater","Steam generating exchanger"]},
+      {id:"heat_flux",label:"Heat flux condition",type:"select",options:["Normal operating","Elevated — possible flame impingement","Confirmed flame impingement / hot spot"]},
+      {id:"flow_restriction",label:"Fluid flow restriction on water side?",type:"select",options:["No — normal flow","Possible restriction","Yes — confirmed restriction"]},
+      {id:"bulging",label:"Tube bulging observed?",type:"select",options:["No","Suspected","Yes — confirmed"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — all susceptible per §4.2.11.2",s:"yellow"});
+      if(f.equip.includes("Waste")){score+=1;factors.push({n:"Equipment",v:"Waste heat boiler — high risk location per §4.2.11.4",s:"amber"});}
+      if(f.heat_flux==="Confirmed flame impingement / hot spot"){score+=4;factors.push({n:"Heat flux",v:"Confirmed flame impingement — tube rupture imminent per §4.2.11.3",s:"red"});}
+      else if(f.heat_flux.includes("Elevated")){score+=2;factors.push({n:"Heat flux",v:"Elevated — investigate burner",s:"amber"});}
+      else{factors.push({n:"Heat flux",v:"Normal",s:"green"});}
+      if(f.flow_restriction==="Yes — confirmed restriction"){score+=3;factors.push({n:"Flow restriction",v:"Confirmed — DNB conditions likely per §4.2.11.3",s:"red"});}
+      else if(f.flow_restriction.includes("Possible")){score+=2;factors.push({n:"Flow restriction",v:"Possible — inspection recommended",s:"amber"});}
+      else{factors.push({n:"Flow restriction",v:"Normal flow",s:"green"});}
+      if(f.bulging==="Yes — confirmed"){score+=3;factors.push({n:"Tube bulging",v:"Confirmed — DNB in progress per §4.2.11.5",s:"red"});}
+      else if(f.bulging==="Suspected"){score+=2;factors.push({n:"Tube bulging",v:"Suspected — immediate inspection required",s:"amber"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  32:{
+    id:32,name:"Sigma phase embrittlement",fullname:"Sigma Phase / Chi Embrittlement",ref:"4.2.6",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS (wrought)","300 Series SS weld / castings (HK/HP)","400 Series SS (≥ 17% Cr)","Duplex SS"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 700"},
+      {id:"duration",label:"Exposure time at temperature",type:"select",options:["< 1 year","1–5 years","> 5 years"]},
+      {id:"cold_op",label:"Equipment cooled below 260°C at shutdown?",type:"select",options:["No — always warm","Yes — periodic cold shutdowns"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Carbon steel"||f.mat==="Low alloy steel")return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible per §4.2.6.2",s:"green"}]};
+      const matRisk={"300 Series SS (wrought)":2,"300 Series SS weld / castings (HK/HP)":3,"400 Series SS (≥ 17% Cr)":2,"Duplex SS":2};
+      const mr=matRisk[f.mat]||2;factors.push({n:"Material",v:f.mat+(f.mat.includes("HK")?" — especially susceptible per §4.2.6.2":""),s:mr>=3?"red":"amber"});score+=mr;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>=538&&temp<=927){score+=3;factors.push({n:"Temperature",v:temp+"°C — within 538–927°C sigma formation range",s:"red"});}else if(temp>500&&temp<538){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching sigma range",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — outside sigma range",s:"green"});}}
+      const durRisk={"< 1 year":0,"1–5 years":1,"> 5 years":2};
+      factors.push({n:"Exposure duration",v:f.duration,s:durRisk[f.duration]>=2?"red":durRisk[f.duration]>=1?"amber":"green"});score+=durRisk[f.duration];
+      if(f.cold_op==="Yes — periodic cold shutdowns"){score+=2;factors.push({n:"Cold shutdowns",v:"Below 260°C — embrittlement most pronounced per §4.2.6.3",s:"red"});}
+      else{factors.push({n:"Cold shutdowns",v:"Stays warm — reduced brittle fracture risk",s:"green"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  35:{
+    id:35,name:"Reheat cracking",fullname:"Reheat Cracking",ref:"4.2.19",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy Cr-Mo steel","2.25Cr-1Mo-V steel","300 Series SS (thick wall)","Alloy 800H","HSLA steel"]},
+      {id:"section",label:"Wall thickness",type:"select",options:["Thin < 25mm","Moderate 25–75mm","Heavy wall > 75mm"]},
+      {id:"pwht",label:"PWHT or in-service above 399°C?",type:"select",options:["No","Yes — PWHT applied","Yes — in-service high temp"]},
+      {id:"geometry",label:"Joint geometry",type:"select",options:["Smooth — no concentrators","Nozzle / attachment weld","Short radius fillet / undercut","Long seam weld"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Carbon steel")return{signal:"green",factors:[{n:"Material",v:"Carbon steel — not susceptible per §4.2.19.2",s:"green"}]};
+      const matRisk={"Low alloy Cr-Mo steel":2,"2.25Cr-1Mo-V steel":3,"300 Series SS (thick wall)":2,"Alloy 800H":2,"HSLA steel":3};
+      const mr=matRisk[f.mat]||2;factors.push({n:"Material",v:f.mat+(f.mat.includes("V steel")?" — numerous fabrication failures reported per §4.2.19.3":""),s:mr>=3?"red":"amber"});score+=mr;
+      if(f.section.includes("Heavy")){score+=2;factors.push({n:"Wall thickness",v:"Heavy wall > 75mm — highest restraint per §4.2.19.3",s:"red"});}
+      else if(f.section.includes("Moderate")){score+=1;factors.push({n:"Wall thickness",v:"Moderate section",s:"yellow"});}
+      else{factors.push({n:"Wall thickness",v:"Thin wall — lower restraint",s:"green"});}
+      if(f.pwht!=="No"){score+=2;factors.push({n:"PWHT / high temp",v:"Stress relaxation conditions active per §4.2.19.3",s:"amber"});}
+      else{factors.push({n:"PWHT",v:"Not applied",s:"yellow"});}
+      const geoRisk={"Smooth — no concentrators":0,"Nozzle / attachment weld":2,"Short radius fillet / undercut":3,"Long seam weld":2};
+      const gr=geoRisk[f.geometry];factors.push({n:"Geometry",v:f.geometry,s:gr>=3?"red":gr>=2?"amber":"green"});score+=gr;
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  50:{
+    id:50,name:"Boiler water / condensate corrosion",fullname:"Boiler Water / Condensate Corrosion",ref:"4.3.5",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Copper alloy / Cu-Zn"]},
+      {id:"oxygen",label:"Dissolved oxygen control",type:"select",options:["Well controlled < 7 ppb","Moderately controlled","Poor control / upsets"]},
+      {id:"ph",label:"Condensate / BFW pH",type:"number",placeholder:"e.g. 8.5"},
+      {id:"co2",label:"CO₂ in condensate?",type:"select",options:["No / controlled","Yes — low level","Yes — significant"]},
+      {id:"treatment",label:"Chemical treatment program",type:"select",options:["Active — O₂ scavenging + pH control","Partial only","None / inadequate"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat.includes("300 Series"))return{signal:"green",factors:[{n:"Material",v:"300 Series SS — highly resistant per §4.3.5.2",s:"green"}]};
+      if(f.mat.includes("Copper")){score+=1;factors.push({n:"Material",v:"Copper alloy — susceptible to ammonia SCC per §4.3.5.3",s:"amber"});}
+      else{factors.push({n:"Material",v:f.mat+" — susceptible per §4.3.5.2",s:"yellow"});}
+      if(f.oxygen.includes("Poor")){score+=3;factors.push({n:"Dissolved oxygen",v:"Poor control — aggressive pitting even at trace levels per §4.3.5.3",s:"red"});}
+      else if(f.oxygen.includes("Moderately")){score+=1;factors.push({n:"Dissolved oxygen",v:"Moderate control — monitor scavenger residual",s:"yellow"});}
+      else{factors.push({n:"Dissolved oxygen",v:"Well controlled < 7 ppb",s:"green"});}
+      const ph=parseFloat(f.ph);
+      if(!isNaN(ph)){if(ph<6.5){score+=3;factors.push({n:"pH",v:ph+" — acidic, aggressive CO₂ corrosion per §4.3.5.3",s:"red"});}else if(ph<8){score+=2;factors.push({n:"pH",v:ph+" — below optimal 8–9 range",s:"amber"});}else if(ph<=9.5){factors.push({n:"pH",v:ph+" — optimal BFW range",s:"green"});}else{score+=1;factors.push({n:"pH",v:ph+" — alkaline",s:"yellow"});}}
+      if(f.co2.includes("significant")){score+=2;factors.push({n:"CO₂",v:"Significant — carbonic acid corrosion per §4.3.5.5",s:"red"});}
+      else if(f.co2.includes("low")){score+=1;factors.push({n:"CO₂",v:"Low level detected",s:"yellow"});}
+      if(f.treatment.includes("None")){score+=2;factors.push({n:"Chemical treatment",v:"None / inadequate — no protection per §4.3.5.6",s:"red"});}
+      else if(f.treatment.includes("Partial")){score+=1;factors.push({n:"Chemical treatment",v:"Partial program — gaps in protection",s:"amber"});}
+      else{factors.push({n:"Chemical treatment",v:"Active program",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  12:{
+    id:12,name:"Thermal fatigue",fullname:"Thermal Fatigue",ref:"4.2.9",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","High alloy / nickel base"]},
+      {id:"temp_swing",label:"Temperature swing magnitude (°C)",type:"number",placeholder:"e.g. 150"},
+      {id:"cycling",label:"Thermal cycling frequency",type:"select",options:["Minimal — steady state","Periodic — planned shutdowns","Frequent — operational cycling","Very frequent — daily or more"]},
+      {id:"location",label:"Equipment / location type",type:"select",options:["Coke drum shell","Coke drum skirt","Hot / cold stream mix point","Steam generating equipment","High temp piping / nozzle","Other"]},
+      {id:"constraint",label:"Differential expansion constrained?",type:"select",options:["No — flexible design","Partially","Yes — rigid attachments present"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — all materials susceptible per §4.2.9.2",s:"yellow"});
+      const swing=parseFloat(f.temp_swing);
+      if(!isNaN(swing)){if(swing>200){score+=3;factors.push({n:"Temperature swing",v:swing+"°C — above 93°C practical threshold, cracking suspected per §4.2.9.3",s:"red"});}else if(swing>93){score+=2;factors.push({n:"Temperature swing",v:swing+"°C — above 93°C threshold",s:"amber"});}else if(swing>50){score+=1;factors.push({n:"Temperature swing",v:swing+"°C — moderate",s:"yellow"});}else{factors.push({n:"Temperature swing",v:swing+"°C — low",s:"green"});}}
+      const cycleRisk={"Minimal — steady state":0,"Periodic — planned shutdowns":1,"Frequent — operational cycling":2,"Very frequent — daily or more":3};
+      const cr=cycleRisk[f.cycling];
+      factors.push({n:"Cycling frequency",v:f.cycling,s:cr>=3?"red":cr>=2?"amber":cr>=1?"yellow":"green"});score+=cr;
+      if(f.location==="Coke drum shell"||f.location==="Coke drum skirt"){score+=2;factors.push({n:"Location",v:f.location+" — major thermal fatigue problem area per §4.2.9.4",s:"red"});}
+      else if(f.location==="Hot / cold stream mix point"){score+=2;factors.push({n:"Location",v:"Hot / cold mix point — high thermal stress per §4.2.9.4",s:"red"});}
+      else if(f.location!=="Other"){score+=1;factors.push({n:"Location",v:f.location,s:"amber"});}
+      if(f.constraint==="Yes — rigid attachments present"){score+=2;factors.push({n:"Expansion constraint",v:"Rigid attachments — high stress concentration per §4.2.9.3",s:"red"});}
+      else if(f.constraint==="Partially"){score+=1;factors.push({n:"Expansion constraint",v:"Partial constraint",s:"amber"});}
+      else{factors.push({n:"Expansion constraint",v:"Flexible design — differential expansion accommodated",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  24:{
+    id:24,name:"Carburization",fullname:"Carburization",ref:"4.4.3",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","400 Series SS","300 Series SS","HK / HP cast alloy","Nickel base alloy (low Fe)"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 650"},
+      {id:"env",label:"Process environment",type:"select",options:["Clean steam / inert","Hydrocarbon gas stream","CO / CO₂ rich gas","Coke deposit present","Decoking cycle (steam / air)"]},
+      {id:"oxygen",label:"Oxygen / steam partial pressure",type:"select",options:["High — oxidising conditions","Moderate","Low — reducing conditions"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Nickel base alloy (low Fe)"){factors.push({n:"Material",v:"Nickel base alloy (low Fe) — better resistance per §4.4.3.2",s:"yellow"});}
+      else if(f.mat.includes("300 Series")||f.mat.includes("HK")){factors.push({n:"Material",v:f.mat+" — more resistant due to Cr/Ni content per §4.4.3.3",s:"yellow"});score+=1;}
+      else{score+=2;factors.push({n:"Material",v:f.mat+" — susceptible per §4.4.3.2",s:"red"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>593){score+=3;factors.push({n:"Temperature",v:temp+"°C — above 593°C, rapid carbon diffusion per §4.4.3.3",s:"red"});}else if(temp>500){score+=2;factors.push({n:"Temperature",v:temp+"°C — approaching carburization threshold",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — below typical 593°C threshold",s:"green"});}}
+      if(f.env==="Coke deposit present"||f.env==="Decoking cycle (steam / air)"){score+=3;factors.push({n:"Environment",v:f.env+" — coke is direct carbon source, major risk per §4.4.3.4",s:"red"});}
+      else if(f.env==="CO / CO₂ rich gas"||f.env==="Hydrocarbon gas stream"){score+=2;factors.push({n:"Environment",v:f.env+" — carburizing environment per §4.4.3.3",s:"amber"});}
+      else{factors.push({n:"Environment",v:"Clean / inert — carburizing environment absent",s:"green"});}
+      if(f.oxygen==="Low — reducing conditions"){score+=1;factors.push({n:"Oxygen / steam",v:"Low — reducing conditions favour carburization per §4.4.3.3",s:"amber"});}
+      else if(f.oxygen==="High — oxidising conditions"){factors.push({n:"Oxygen / steam",v:"High — oxidising conditions inhibit carburization",s:"green"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  27:{
+    id:27,name:"Thermal shock",fullname:"Thermal Shock",ref:"4.2.13",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel (CrMo)","300 Series SS","Cast components (valves)","Nickel base alloy"]},
+      {id:"delta_t",label:"Temperature differential at impact (°C)",type:"number",placeholder:"e.g. 200"},
+      {id:"cause",label:"Cause of thermal shock",type:"select",options:["Cold liquid onto hot surface","Rain / fire water deluge on hot equipment","Soot blower condensate on hot tube","Accelerated cooling / quench shutdown","Steam quench in high temp system"]},
+      {id:"embrittled",label:"Material previously embrittled (temper embrittlement)?",type:"select",options:["No","Possible","Yes — confirmed"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat.includes("Low alloy steel")){score+=1;factors.push({n:"Material",v:"CrMo steel — particularly susceptible if temper embrittled per §4.2.13.3",s:"amber"});}
+      else if(f.mat.includes("Cast")){score+=1;factors.push({n:"Material",v:"Cast components — casting flaws act as initiation sites per §4.2.13.3",s:"amber"});}
+      else{factors.push({n:"Material",v:f.mat,s:"yellow"});}
+      const dt=parseFloat(f.delta_t);
+      if(!isNaN(dt)){if(dt>300){score+=4;factors.push({n:"Temperature differential",v:dt+"°C — severe thermal shock conditions",s:"red"});}else if(dt>150){score+=3;factors.push({n:"Temperature differential",v:dt+"°C — high thermal stress",s:"red"});}else if(dt>80){score+=2;factors.push({n:"Temperature differential",v:dt+"°C — moderate thermal shock risk",s:"amber"});}else{score+=1;factors.push({n:"Temperature differential",v:dt+"°C — low",s:"yellow"});}}
+      if(f.cause==="Rain / fire water deluge on hot equipment"||f.cause==="Cold liquid onto hot surface"){score+=2;factors.push({n:"Cause",v:f.cause+" — direct contact thermal shock per §4.2.13.3",s:"red"});}
+      else if(f.cause==="Accelerated cooling / quench shutdown"){score+=2;factors.push({n:"Cause",v:"Accelerated cooling — review against design limits",s:"amber"});}
+      else{score+=1;factors.push({n:"Cause",v:f.cause,s:"amber"});}
+      if(f.embrittled==="Yes — confirmed"){score+=2;factors.push({n:"Prior embrittlement",v:"Confirmed — loss of ductility dramatically increases fracture risk per §4.2.13.4",s:"red"});}
+      else if(f.embrittled==="Possible"){score+=1;factors.push({n:"Prior embrittlement",v:"Possible — verification recommended",s:"amber"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  41:{
+    id:41,name:"Dealloying",fullname:"Dealloying (Dezincification / Denickelification)",ref:"4.3.11",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Brass (> 15% Zn)","Admiralty brass","Aluminum bronze","Gray cast iron","Copper-nickel (70-30)","Monel (Alloy 400)","300 Series SS / nickel base"]},
+      {id:"env",label:"Service environment",type:"select",options:["Fresh water","Brackish water","Salt water / seawater","Soil / underground","Hot brine or steam","HF acid / acid with chlorides","Hydrofluoric acid"]},
+      {id:"flow",label:"Flow condition",type:"select",options:["Stagnant / low flow","Normal flow","High velocity"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 60"},
+      {id:"aeration",label:"Degree of aeration / oxygen",type:"select",options:["Low","Moderate","High"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Carbon steel"||f.mat==="300 Series SS / nickel base")
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible to dealloying per §4.3.11.2",s:"green"}]};
+      const matRisk={"Brass (> 15% Zn)":3,"Admiralty brass":3,"Aluminum bronze":2,"Gray cast iron":3,"Copper-nickel (70-30)":2,"Monel (Alloy 400)":2};
+      const mr=matRisk[f.mat]||1;
+      factors.push({n:"Material",v:f.mat+" — susceptible per Table 4-7",s:mr>=3?"red":mr>=2?"amber":"yellow"});score+=mr;
+      const envRisk={"Fresh water":1,"Brackish water":2,"Salt water / seawater":3,"Soil / underground":2,"Hot brine or steam":2,"HF acid / acid with chlorides":3,"Hydrofluoric acid":3};
+      const er=envRisk[f.env]||1;
+      factors.push({n:"Environment",v:f.env,s:er>=3?"red":er>=2?"amber":"yellow"});score+=er;
+      if(f.flow==="Stagnant / low flow"){score+=2;factors.push({n:"Flow condition",v:"Stagnant — most susceptible condition per §4.3.11.3",s:"red"});}
+      else if(f.flow==="Normal flow"){score+=1;factors.push({n:"Flow condition",v:"Normal flow",s:"yellow"});}
+      else{factors.push({n:"Flow condition",v:"High velocity — less stagnation",s:"green"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>60){score+=1;factors.push({n:"Temperature",v:temp+"°C — elevated temperature increases susceptibility",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C",s:"green"});}}
+      if(f.aeration==="High"){score+=1;factors.push({n:"Aeration",v:"High oxygen — increases dealloying susceptibility",s:"amber"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  51:{
+    id:51,name:"MIC",fullname:"Microbiologically Induced Corrosion (MIC)",ref:"4.3.8",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","400 Series SS","Copper alloy","Aluminum","Nickel base alloy"]},
+      {id:"water",label:"Water present (aqueous environment)?",type:"select",options:["No","Yes — treated / controlled","Yes — untreated / stagnant"]},
+      {id:"flow",label:"Flow condition",type:"select",options:["High flow — above minimum","Low flow","Stagnant / dead leg"]},
+      {id:"biocide",label:"Biocide treatment program?",type:"select",options:["Yes — active and monitored","Intermittent / partial","No"]},
+      {id:"indicators",label:"MIC indicators present?",type:"select",options:["None","Tubercles / deposits observed","Foul odour / increased pressure drop","Confirmed via microbe count"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — susceptible per §4.3.8.2",s:"yellow"});
+      if(f.water==="No")return{signal:"green",factors:[{n:"Water present",v:"No aqueous environment — MIC cannot occur",s:"green"}]};
+      if(f.water.includes("untreated")){score+=3;factors.push({n:"Water condition",v:"Untreated / stagnant — ideal MIC growth conditions per §4.3.8.3",s:"red"});}
+      else{score+=1;factors.push({n:"Water condition",v:"Treated / controlled — managed risk",s:"yellow"});}
+      if(f.flow==="Stagnant / dead leg"){score+=3;factors.push({n:"Flow condition",v:"Stagnant — promotes organism growth and colony formation per §4.3.8.3",s:"red"});}
+      else if(f.flow==="Low flow"){score+=2;factors.push({n:"Flow condition",v:"Low flow — allows deposition and MIC development",s:"amber"});}
+      else{factors.push({n:"Flow condition",v:"High flow — inhibits MIC colony formation",s:"green"});}
+      if(f.biocide==="No"){score+=2;factors.push({n:"Biocide treatment",v:"None — microbes will grow unchecked per §4.3.8.6",s:"red"});}
+      else if(f.biocide.includes("Intermittent")){score+=1;factors.push({n:"Biocide treatment",v:"Intermittent — does not eliminate organisms per §4.3.8.6",s:"amber"});}
+      else{factors.push({n:"Biocide treatment",v:"Active program — key mitigation measure",s:"green"});}
+      if(f.indicators==="Confirmed via microbe count"){score+=3;factors.push({n:"MIC indicators",v:"Confirmed — active MIC in progress",s:"red"});}
+      else if(f.indicators==="Tubercles / deposits observed"||f.indicators.includes("Foul")){score+=2;factors.push({n:"MIC indicators",v:f.indicators+" — strong MIC indicator",s:"amber"});}
+      else if(f.indicators==="None"){factors.push({n:"MIC indicators",v:"None observed",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  1:{
+    id:1,name:"Sulfidation",fullname:"Sulfidation (Sulfidic Corrosion)",ref:"4.4.2",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel (< 5% Cr)","5Cr-0.5Mo","9Cr-1Mo","300 Series SS","Nickel base alloy"]},
+      {id:"temp",label:"Metal temperature (°C)",type:"number",placeholder:"e.g. 280"},
+      {id:"sulfur",label:"Sulfur compounds present?",type:"select",options:["No","Yes — low sulfur","Yes — moderate sulfur","Yes — high sulfur"]},
+      {id:"h2",label:"Hydrogen present in stream?",type:"select",options:["No","Yes"]},
+      {id:"velocity",label:"Flow condition",type:"select",options:["Low velocity / static","Normal flow","High velocity / turbulent"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="300 Series SS"||f.mat==="9Cr-1Mo")return{signal:"green",factors:[{n:"Material",v:f.mat+" — highly resistant to sulfidation per §4.4.2.3",s:"green"}]};
+      const matRisk={"Carbon steel":3,"Low alloy steel (< 5% Cr)":3,"5Cr-0.5Mo":2,"Nickel base alloy":1};
+      const mr=matRisk[f.mat]||2;
+      factors.push({n:"Material",v:f.mat,s:mr>=3?"red":mr>=2?"amber":"yellow"});score+=Math.min(mr,2);
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>400){score+=3;factors.push({n:"Temperature",v:temp+"°C — well above 260°C onset, significant sulfidation",s:"red"});}else if(temp>320){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 260°C onset threshold",s:"amber"});}else if(temp>260){score+=1;factors.push({n:"Temperature",v:temp+"°C — at onset threshold per §4.4.2.3",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — below 260°C onset",s:"green"});}}
+      if(f.sulfur==="No")return{signal:"green",factors:[{n:"Sulfur compounds",v:"Not present — mechanism cannot activate",s:"green"}]};
+      if(f.sulfur.includes("high")){score+=3;factors.push({n:"Sulfur compounds",v:"High sulfur — severe corrosion rates",s:"red"});}
+      else if(f.sulfur.includes("moderate")){score+=2;factors.push({n:"Sulfur compounds",v:"Moderate sulfur content",s:"amber"});}
+      else{score+=1;factors.push({n:"Sulfur compounds",v:"Low sulfur — lower rates",s:"yellow"});}
+      if(f.h2==="Yes"){score+=2;factors.push({n:"Hydrogen present",v:"H₂ accelerates sulfidation significantly per §4.4.2.1",s:"red"});}
+      if(f.velocity.includes("High")){score+=1;factors.push({n:"Flow condition",v:"High velocity — erosion-corrosion component",s:"amber"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  3:{
+    id:3,name:"Creep / stress rupture",fullname:"Creep and Stress Rupture",ref:"4.2.8",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","C-0.5Mo","1Cr-0.5Mo","1.25Cr-0.5Mo","2.25Cr-1Mo","5Cr-0.5Mo","9Cr-1Mo","300 Series SS"]},
+      {id:"temp",label:"Metal temperature (°C)",type:"number",placeholder:"e.g. 450"},
+      {id:"stress",label:"Operating stress level",type:"select",options:["Well below design","At design","Above design / elevated"]},
+      {id:"equip",label:"Equipment type",type:"select",options:["Fired heater tubes / supports","Pressure vessel / piping","Reactor internals","Boiler tubes"]},
+      {id:"duration",label:"Cumulative service at elevated temp",type:"select",options:["< 1 year","1–10 years","> 10 years"]}
+    ],
+    assess:function(f){
+      const thresholds={"Carbon steel":370,"C-0.5Mo":400,"1Cr-0.5Mo":425,"1.25Cr-0.5Mo":440,"2.25Cr-1Mo":455,"5Cr-0.5Mo":510,"9Cr-1Mo":510,"300 Series SS":540};
+      let score=0,factors=[];
+      const threshold=thresholds[f.mat]||400;
+      factors.push({n:"Material",v:f.mat+" — creep threshold ~"+threshold+"°C per Table 4-3",s:"yellow"});
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>threshold+30){score+=4;factors.push({n:"Temperature",v:temp+"°C — significantly above creep threshold",s:"red"});}else if(temp>threshold){score+=3;factors.push({n:"Temperature",v:temp+"°C — above creep threshold",s:"red"});}else if(temp>threshold-30){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching creep threshold",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — below creep threshold",s:"green"});}}
+      if(f.stress==="Above design / elevated"){score+=2;factors.push({n:"Stress level",v:"Above design — accelerates creep rate significantly",s:"red"});}else if(f.stress==="At design"){score+=1;factors.push({n:"Stress level",v:"At design level",s:"yellow"});}else{factors.push({n:"Stress level",v:"Below design — lower creep rate",s:"green"});}
+      if(f.equip.includes("Fired heater")){score+=1;factors.push({n:"Equipment type",v:"Fired heater — highest susceptibility per §4.2.8.4",s:"amber"});}
+      if(f.duration==="> 10 years"){score+=2;factors.push({n:"Service duration",v:"> 10 years — cumulative creep damage significant",s:"red"});}else if(f.duration==="1–10 years"){score+=1;factors.push({n:"Service duration",v:"1–10 years — monitor per inspection plan",s:"yellow"});}
+      return{signal:score>=7?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  5:{
+    id:5,name:"Polythionic acid cracking",fullname:"Polythionic Acid Stress Corrosion Cracking (PASCC)",ref:"5.1.2.1",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS (standard/H grade)","300 Series SS (L grade < 0.03%C)","Alloy 600/800H","Duplex SS"]},
+      {id:"sulfur_exp",label:"Exposed to sulfur compounds at high temperature?",type:"select",options:["No","Yes"]},
+      {id:"air_moisture",label:"Air and moisture exposure during shutdown?",type:"select",options:["No — inert purged","Yes — partial exposure","Yes — direct air exposure"]},
+      {id:"sensitized",label:"Material in sensitized condition?",type:"select",options:["No / uncertain","Yes — welded without L grade","Yes — long term service > 400°C"]},
+      {id:"pwht_soda",label:"Alkaline / soda ash wash applied at shutdown?",type:"select",options:["Yes","No"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Carbon steel"||f.mat==="Low alloy steel"||f.mat==="Duplex SS")
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible to PASCC per §5.1.2.1.2",s:"green"}]};
+      if(f.mat.includes("L grade")){factors.push({n:"Material",v:"300 SS L grade — reduced susceptibility if temp < 399°C",s:"yellow"});score+=1;}
+      else{score+=2;factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.2.1.2",s:"amber"});}
+      if(f.sulfur_exp==="No")return{signal:"green",factors:[{n:"Sulfur exposure",v:"No sulfur exposure — sulfide scale cannot form",s:"green"}]};
+      factors.push({n:"Sulfur exposure",v:"Sulfide scale present — polythionic acid can form on air contact",s:"amber"});score+=1;
+      if(f.air_moisture==="Yes — direct air exposure"){score+=3;factors.push({n:"Air + moisture",v:"Direct air exposure — polythionic acid formation conditions met",s:"red"});}
+      else if(f.air_moisture.includes("partial")){score+=2;factors.push({n:"Air + moisture",v:"Partial exposure — risk present",s:"amber"});}
+      else{factors.push({n:"Air + moisture",v:"Inert purged — key prevention measure in place",s:"green"});}
+      if(f.sensitized.includes("Yes")){score+=2;factors.push({n:"Sensitization",v:"Material sensitized — chromium carbide at grain boundaries",s:"red"});}
+      else{factors.push({n:"Sensitization",v:"Not confirmed sensitized",s:"yellow"});}
+      if(f.pwht_soda==="No"){score+=1;factors.push({n:"Alkaline wash",v:"Not applied — soda ash wash per NACE RP0170 is key mitigation",s:"amber"});}
+      else{factors.push({n:"Alkaline wash",v:"Applied — neutralises sulfur acids per §5.1.2.1.6",s:"green"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  6:{
+    id:6,name:"Naphthenic acid corrosion",fullname:"Naphthenic Acid Corrosion (NAC)",ref:"5.1.1.7",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","400 Series SS","300 Series SS (no Mo)","316/316L SS (2% Mo)","Alloy with > 2.5% Mo"]},
+      {id:"tan",label:"Total Acid Number (TAN) of stream",type:"number",placeholder:"e.g. 0.5"},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 300"},
+      {id:"sulfur",label:"Sulfur content of crude",type:"select",options:["High sulfur (> 1%)","Low sulfur (< 1%)","Very low sulfur / sweet"]},
+      {id:"velocity",label:"Flow condition",type:"select",options:["Low velocity","Normal flow","High velocity / turbulent / two-phase"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat.includes("> 2.5% Mo"))return{signal:"green",factors:[{n:"Material",v:"Alloy with > 2.5% Mo — best resistance per §5.1.1.7.3",s:"green"}]};
+      const matRisk={"Carbon steel":3,"Low alloy steel":3,"400 Series SS":2,"300 Series SS (no Mo)":2,"316/316L SS (2% Mo)":1};
+      const mr=matRisk[f.mat]||2;
+      factors.push({n:"Material",v:f.mat,s:mr>=3?"red":mr>=2?"amber":"yellow"});score+=Math.min(mr,2);
+      const tan=parseFloat(f.tan);
+      if(!isNaN(tan)){if(tan>=1.0){score+=3;factors.push({n:"TAN",v:tan+" — high acidity, severe NAC risk",s:"red"});}else if(tan>=0.5){score+=2;factors.push({n:"TAN",v:tan+" — moderate-high acidity",s:"amber"});}else if(tan>=0.1){score+=1;factors.push({n:"TAN",v:tan+" — even low TAN can cause NAC with very low sulfur crudes",s:"yellow"});}else{factors.push({n:"TAN",v:tan+" — very low",s:"green"});}}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>218&&temp<=400){score+=2;factors.push({n:"Temperature",v:temp+"°C — within active NAC range 218–400°C",s:"red"});}else if(temp>177&&temp<=218){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching active NAC range",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — outside primary NAC range",s:"green"});}}
+      if(f.sulfur.includes("Very low")||f.sulfur.includes("Low")){score+=2;factors.push({n:"Sulfur content",v:"Low / sweet crude — reduced iron sulfide protection",s:"red"});}else{factors.push({n:"Sulfur content",v:"High sulfur — some inhibiting effect on NAC",s:"yellow"});}
+      if(f.velocity.includes("High")){score+=2;factors.push({n:"Flow condition",v:"High velocity / turbulent — NAC most severe at high velocity per §5.1.1.7.3",s:"red"});}else if(f.velocity.includes("Normal")){score+=1;factors.push({n:"Flow condition",v:"Normal flow — moderate risk",s:"yellow"});}else{factors.push({n:"Flow condition",v:"Low velocity — lower NAC rate",s:"green"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  11:{
+    id:11,name:"Oxidation",fullname:"High Temperature Oxidation",ref:"4.4.1",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","400 Series SS","300 Series SS","Nickel base alloy"]},
+      {id:"temp",label:"Metal temperature (°C)",type:"number",placeholder:"e.g. 550"},
+      {id:"water_vapor",label:"Water vapor present in flue gas?",type:"select",options:["No","Yes"]},
+      {id:"equip",label:"Equipment type",type:"select",options:["Fired heater / boiler tube","Tube hanger / support","Piping / vessel","Combustion equipment"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      const thresholds={"Carbon steel":538,"Low alloy steel":540,"400 Series SS":650,"300 Series SS":816,"Nickel base alloy":900};
+      const threshold=thresholds[f.mat]||538;
+      factors.push({n:"Material",v:f.mat+" — significant oxidation above ~"+threshold+"°C per Table 4-8",s:"yellow"});
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>threshold+50){score+=4;factors.push({n:"Temperature",v:temp+"°C — significantly above oxidation threshold",s:"red"});}else if(temp>threshold){score+=3;factors.push({n:"Temperature",v:temp+"°C — above oxidation threshold",s:"red"});}else if(temp>threshold-50){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching oxidation threshold",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — below significant oxidation threshold",s:"green"});}}
+      if(f.water_vapor==="Yes"){score+=1;factors.push({n:"Water vapor",v:"Present — can significantly accelerate oxidation in some alloys",s:"amber"});}
+      if(f.equip.includes("hanger")||f.equip.includes("support")){score+=1;factors.push({n:"Equipment type",v:"Tube hangers / supports run hotter — elevated risk per §4.4.6.4",s:"amber"});}
+      return{signal:score>=5?"red":score>=3?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  23:{
+    id:23,name:"Chloride SCC",fullname:"Chloride Stress Corrosion Cracking (Cl-SCC)",ref:"4.5.1",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","400 Series SS","300 Series SS","Duplex SS","Nickel base alloy (> 35% Ni)"]},
+      {id:"chlorides",label:"Chlorides present?",type:"select",options:["No","Yes — low level","Yes — moderate-high level"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 80"},
+      {id:"oxygen",label:"Dissolved oxygen present?",type:"select",options:["No","Yes — trace","Yes — significant"]},
+      {id:"stress",label:"Applied / residual stress",type:"select",options:["Low","Moderate","High — cold worked / expansion bellows"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["Carbon steel","Low alloy steel","400 Series SS"].includes(f.mat))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible to Cl-SCC per §4.5.1.3",s:"green"}]};
+      if(f.mat.includes("> 35% Ni")){factors.push({n:"Material",v:"Nickel base alloy > 35% Ni — highly resistant per §4.5.1.3",s:"green"});score+=0;}
+      else if(f.mat==="Duplex SS"){factors.push({n:"Material",v:"Duplex SS — more resistant than 300 Series, not immune",s:"yellow"});score+=1;}
+      else{score+=2;factors.push({n:"Material",v:"300 Series SS — all grades highly susceptible per §4.5.1.2",s:"red"});}
+      if(f.chlorides==="No")return{signal:"green",factors:[{n:"Chlorides",v:"Not present — Cl-SCC cannot occur",s:"green"}]};
+      if(f.chlorides.includes("moderate")){score+=2;factors.push({n:"Chlorides",v:"Moderate-high — no practical lower limit exists, concentration possible",s:"red"});}
+      else{score+=1;factors.push({n:"Chlorides",v:"Low level — chlorides can concentrate under heat transfer conditions",s:"amber"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>60){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 60°C threshold for Cl-SCC",s:"red"});}else{factors.push({n:"Temperature",v:temp+"°C — below typical 60°C threshold",s:"yellow"});}}
+      if(f.oxygen.includes("significant")){score+=2;factors.push({n:"Dissolved oxygen",v:"Significant — accelerates Cl-SCC per §4.5.1.3",s:"red"});}else if(f.oxygen.includes("trace")){score+=1;factors.push({n:"Dissolved oxygen",v:"Trace — even small amounts promote cracking",s:"amber"});}
+      if(f.stress==="High — cold worked / expansion bellows"){score+=2;factors.push({n:"Stress",v:"High — cold worked components highly susceptible",s:"red"});}else if(f.stress==="Moderate"){score+=1;factors.push({n:"Stress",v:"Moderate residual / applied stress",s:"yellow"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  30:{
+    id:30,name:"Short term overheating",fullname:"Short Term Overheating — Stress Rupture",ref:"4.2.10",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","High alloy / nickel base"]},
+      {id:"equip",label:"Equipment type",type:"select",options:["Fired heater tube","Boiler tube","Reactor bed","Refractory lined equipment","Other piping / vessel"]},
+      {id:"overtemp",label:"Evidence of local overheating / hot spots?",type:"select",options:["No","Suspected","Yes — confirmed"]},
+      {id:"flame",label:"Flame impingement possible?",type:"select",options:["No","Possible","Yes — confirmed"]},
+      {id:"thickness",label:"Wall thickness — corrosion loss?",type:"select",options:["Nominal — no significant loss","10–20% loss","> 20% loss"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material",v:f.mat+" — all heater tube materials susceptible per §4.2.10.2",s:"yellow"});
+      if(f.equip==="Fired heater tube"||f.equip==="Boiler tube"){score+=1;factors.push({n:"Equipment type",v:f.equip+" — highest susceptibility per §4.2.10.4",s:"amber"});}
+      if(f.overtemp==="Yes — confirmed"){score+=4;factors.push({n:"Local overheating",v:"Confirmed — stress rupture conditions present",s:"red"});}
+      else if(f.overtemp==="Suspected"){score+=2;factors.push({n:"Local overheating",v:"Suspected — investigation required",s:"amber"});}
+      else{factors.push({n:"Local overheating",v:"No evidence",s:"green"});}
+      if(f.flame==="Yes — confirmed"){score+=3;factors.push({n:"Flame impingement",v:"Confirmed — primary cause of short term overheating",s:"red"});}
+      else if(f.flame==="Possible"){score+=2;factors.push({n:"Flame impingement",v:"Possible — burner management review recommended",s:"amber"});}
+      else{factors.push({n:"Flame impingement",v:"Not identified",s:"green"});}
+      if(f.thickness==="> 20% loss"){score+=2;factors.push({n:"Wall thickness",v:"> 20% loss — increased stress accelerates rupture risk",s:"red"});}
+      else if(f.thickness.includes("10")){score+=1;factors.push({n:"Wall thickness",v:"10–20% loss — stress moderately elevated",s:"amber"});}
+      else{factors.push({n:"Wall thickness",v:"Nominal",s:"green"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  33:{
+    id:33,name:"885°F (475°C) embrittlement",fullname:"885°F (475°C) Embrittlement",ref:"4.2.5",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS (austenitic)","400 Series SS (ferritic)","Duplex SS (2205/2304/2507)"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 300"},
+      {id:"duration",label:"Time at temperature",type:"select",options:["Short term / startup only","1–10 years","Prolonged > 10 years"]},
+      {id:"impact",label:"Low temperature operation or startup from cold?",type:"select",options:["No — stays warm","Yes — periodic cold startups"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["Carbon steel","Low alloy steel","300 Series SS (austenitic)"].includes(f.mat))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — not susceptible to 885°F embrittlement per §4.2.5.2",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §4.2.5.2",s:"amber"});score+=2;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>=316&&temp<=538){score+=3;factors.push({n:"Temperature",v:temp+"°C — within 316–538°C embrittlement range",s:"red"});}else if(temp>260&&temp<316){score+=1;factors.push({n:"Temperature",v:temp+"°C — approaching embrittlement range",s:"yellow"});}else{factors.push({n:"Temperature",v:temp+"°C — outside embrittlement range",s:"green"});}}
+      if(f.duration==="Prolonged > 10 years"){score+=2;factors.push({n:"Exposure duration",v:"Prolonged — damage cumulative and irreversible",s:"red"});}
+      else if(f.duration==="1–10 years"){score+=1;factors.push({n:"Exposure duration",v:"1–10 years",s:"yellow"});}
+      if(f.impact==="Yes — periodic cold startups"){score+=1;factors.push({n:"Cold startups",v:"Embrittlement effect most pronounced at low temperature per §4.2.5.3",s:"amber"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  39:{
+    id:39,name:"DMW cracking",fullname:"Dissimilar Metal Weld (DMW) Cracking",ref:"4.2.12",
+    fields:[
+      {id:"mat",label:"Ferritic material in weld",type:"select",options:["Carbon steel","1Cr-0.5Mo","1.25Cr-0.5Mo","2.25Cr-1Mo","5Cr-0.5Mo"]},
+      {id:"filler",label:"Weld filler metal type",type:"select",options:["300 Series SS filler","Nickel base filler","Unknown"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 400"},
+      {id:"cycling",label:"Thermal cycling frequency",type:"select",options:["Minimal — steady state","Periodic — planned shutdowns","Frequent cycling"]},
+      {id:"wet_h2s",label:"Wet H₂S environment?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      factors.push({n:"Material (ferritic side)",v:f.mat+" — dissimilar weld always carries inherent risk",s:"yellow"});score+=1;
+      if(f.filler.includes("300 Series")){score+=3;factors.push({n:"Filler metal",v:"300 SS filler — highest thermal expansion mismatch, highest stress per §4.2.12.3",s:"red"});}
+      else if(f.filler==="Nickel base filler"){score+=1;factors.push({n:"Filler metal",v:"Nickel base filler — closer thermal expansion to CS, preferred per §4.2.12.3",s:"yellow"});}
+      else{score+=2;factors.push({n:"Filler metal",v:"Unknown filler — verification required",s:"amber"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>510){score+=3;factors.push({n:"Temperature",v:temp+"°C — above 510°C, significant thermal expansion stress + carbon diffusion",s:"red"});}else if(temp>260){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 260°C, ferritic/austenitic expansion differential active",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C",s:"green"});}}
+      if(f.cycling==="Frequent cycling"){score+=2;factors.push({n:"Thermal cycling",v:"Frequent — aggravates DMW cracking per §4.2.12.3",s:"red"});}
+      else if(f.cycling==="Periodic — planned shutdowns"){score+=1;factors.push({n:"Thermal cycling",v:"Periodic shutdowns — some thermal fatigue contribution",s:"yellow"});}
+      if(f.wet_h2s==="Yes"){score+=2;factors.push({n:"Wet H₂S",v:"Present — high hardness zones in DMW susceptible to SSC per §4.2.12.3",s:"red"});}
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  42:{
+    id:42,name:"CO₂ corrosion",fullname:"CO₂ Corrosion",ref:"4.3.6",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","400 Series SS","Duplex SS","300 Series SS","Nickel base alloy"]},
+      {id:"co2",label:"CO₂ present?",type:"select",options:["No","Yes — low partial pressure","Yes — high partial pressure"]},
+      {id:"water",label:"Water / condensate present?",type:"select",options:["No","Yes"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 100"},
+      {id:"turbulence",label:"Flow condition",type:"select",options:["Low velocity","Normal","Turbulent / impingement"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["300 Series SS","Duplex SS","400 Series SS","Nickel base alloy"].includes(f.mat))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — highly resistant to CO₂ corrosion per §4.3.6.6",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §4.3.6.2",s:"amber"});
+      if(f.co2==="No")return{signal:"green",factors:[{n:"CO₂ present",v:"Not present — mechanism cannot activate",s:"green"}]};
+      if(f.co2.includes("high")){score+=3;factors.push({n:"CO₂ partial pressure",v:"High — low pH condensate, high corrosion rates",s:"red"});}
+      else{score+=1;factors.push({n:"CO₂ partial pressure",v:"Low — moderate risk",s:"yellow"});}
+      if(f.water==="No")return{signal:"green",factors:[...factors,{n:"Water",v:"No liquid phase — CO₂ corrosion requires condensed water",s:"green"}]};
+      score+=2;factors.push({n:"Water / condensate",v:"Present — CO₂ dissolves to form carbonic acid (H₂CO₃)",s:"red"});
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>100&&temp<149){score+=2;factors.push({n:"Temperature",v:temp+"°C — active condensation zone, corrosion rates elevated",s:"amber"});}else if(temp>=149){factors.push({n:"Temperature",v:temp+"°C — above dewpoint, lower liquid phase CO₂ corrosion",s:"yellow"});}else{score+=1;factors.push({n:"Temperature",v:temp+"°C",s:"yellow"});}}
+      if(f.turbulence==="Turbulent / impingement"){score+=2;factors.push({n:"Flow condition",v:"Turbulent — deep pitting and grooving per §4.3.6.5",s:"red"});}
+      return{signal:score>=7?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  44:{
+    id:44,name:"Fuel ash corrosion",fullname:"Fuel Ash Corrosion",ref:"4.4.6",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","50Cr-50Ni alloy","Nickel base alloy"]},
+      {id:"fuel",label:"Fuel type",type:"select",options:["Natural gas — clean","Fuel oil — low contaminants","Fuel oil — vanadium / sodium contaminated","Coal / coke","Residue / heavy oil"]},
+      {id:"temp",label:"Metal temperature (°C)",type:"number",placeholder:"e.g. 600"},
+      {id:"equip",label:"Equipment location",type:"select",options:["Heater tube (radiant)","Tube hanger / support","Boiler superheater / reheater","Gas turbine blade","Other"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.fuel==="Natural gas — clean")return{signal:"green",factors:[{n:"Fuel type",v:"Clean natural gas — no ash-forming contaminants",s:"green"}]};
+      if(f.mat==="50Cr-50Ni alloy"){factors.push({n:"Material",v:"50Cr-50Ni — improved resistance per §4.4.6.2",s:"yellow"});}
+      else{factors.push({n:"Material",v:f.mat+" — susceptible per §4.4.6.2",s:"amber"});score+=1;}
+      const fuelRisk={"Fuel oil — low contaminants":1,"Fuel oil — vanadium / sodium contaminated":3,"Coal / coke":2,"Residue / heavy oil":3};
+      const fr=fuelRisk[f.fuel]||1;
+      factors.push({n:"Fuel type",v:f.fuel,s:fr>=3?"red":fr>=2?"amber":"yellow"});score+=fr;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>538){score+=3;factors.push({n:"Temperature",v:temp+"°C — above 538°C, vanadium-sodium slag melting point exceeded",s:"red"});}else if(temp>370){score+=2;factors.push({n:"Temperature",v:temp+"°C — approaching slag melting points",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — below key slag melting thresholds",s:"green"});}}
+      if(f.equip.includes("hanger")||f.equip.includes("support")){score+=2;factors.push({n:"Equipment",v:"Tube hangers/supports — run hotter than tubes, high risk per §4.4.6.4",s:"red"});}
+      else if(f.equip.includes("turbine")){score+=2;factors.push({n:"Equipment",v:"Gas turbine blade — severe fuel ash corrosion possible on oil switchover",s:"red"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  48:{
+    id:48,name:"Ammonia SCC",fullname:"Ammonia Stress Corrosion Cracking",ref:"4.5.4",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","Copper-zinc alloy (brass)","Admiralty brass","90-10 CuNi / 70-30 CuNi","300 Series SS","Nickel base alloy"]},
+      {id:"ammonia",label:"Ammonia / ammoniacal compounds present?",type:"select",options:["No","Yes — aqueous NH₃","Yes — anhydrous NH₃"]},
+      {id:"oxygen",label:"Oxygen / air present?",type:"select",options:["No","Yes — trace","Yes — significant"]},
+      {id:"ph",label:"pH of water phase",type:"number",placeholder:"e.g. 9"},
+      {id:"pwht",label:"PWHT applied? (for carbon steel)",type:"select",options:["Yes","No","N/A — not carbon steel"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["300 Series SS","Nickel base alloy"].includes(f.mat))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — immune to ammonia SCC per §4.5.4.6",s:"green"}]};
+      if(["90-10 CuNi / 70-30 CuNi"].includes(f.mat))
+        return{signal:"green",factors:[{n:"Material",v:"90-10/70-30 CuNi — nearly immune per §4.5.4.6",s:"green"}]};
+      const matRisk={"Carbon steel":2,"Low alloy steel":2,"Copper-zinc alloy (brass)":3,"Admiralty brass":3};
+      const mr=matRisk[f.mat]||2;
+      factors.push({n:"Material",v:f.mat,s:mr>=3?"red":"amber"});score+=mr;
+      if(f.ammonia==="No")return{signal:"green",factors:[{n:"Ammonia",v:"Not present — mechanism cannot activate",s:"green"}]};
+      if(f.ammonia.includes("anhydrous")){score+=3;factors.push({n:"Ammonia",v:"Anhydrous NH₃ — SCC in carbon steel if water < 0.2%",s:"red"});}
+      else{score+=1;factors.push({n:"Ammonia",v:"Aqueous NH₃ — copper alloys susceptible",s:"amber"});}
+      if(f.oxygen.includes("significant")){score+=2;factors.push({n:"Oxygen",v:"Present — required for copper alloy SCC, increases cracking",s:"red"});}
+      else if(f.oxygen.includes("trace")){score+=1;factors.push({n:"Oxygen",v:"Trace amounts — sufficient to promote cracking per §4.5.4.3",s:"amber"});}
+      const ph=parseFloat(f.ph);
+      if(!isNaN(ph)&&ph>8.5){score+=1;factors.push({n:"pH",v:ph+" — above 8.5, copper alloy SCC conditions met",s:"amber"});}
+      if(f.pwht==="No"&&(f.mat==="Carbon steel"||f.mat==="Low alloy steel")){score+=1;factors.push({n:"PWHT",v:"Not applied — residual stress increases SCC susceptibility",s:"amber"});}
+      else if(f.pwht==="Yes"){factors.push({n:"PWHT",v:"Applied — eliminates susceptibility for steels < 70 ksi per §4.5.4.6",s:"green"});}
+      return{signal:score>=7?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  52:{
+    id:52,name:"Liquid metal embrittlement",fullname:"Liquid Metal Embrittlement (LME)",ref:"4.5.5",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","300 Series SS","Nickel base alloy","Copper alloy","Aluminum alloy","Titanium alloy"]},
+      {id:"lm_source",label:"Potential low melting metal source",type:"select",options:["None identified","Galvanized steel components nearby","Mercury in crude / instruments","Zinc / cadmium coatings","Lead / tin solders","Copper components"]},
+      {id:"temp",label:"Operating / fire scenario temperature (°C)",type:"number",placeholder:"e.g. 450"},
+      {id:"stress",label:"Tensile stress present?",type:"select",options:["Low","Moderate","High"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.lm_source==="None identified")
+        return{signal:"green",factors:[{n:"Low melting metal source",v:"None identified — LME cannot occur",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible under LME couples per Table 4-9",s:"amber"});score+=1;
+      if(f.lm_source.includes("Mercury")){score+=3;factors.push({n:"Mercury source",v:"Mercury in crude — condensation can embrittle brass, Alloy 400, titanium, aluminum per §4.5.5.4",s:"red"});}
+      else if(f.lm_source.includes("Galvanized")){score+=2;factors.push({n:"Galvanized components",v:"Zinc from galvanizing can embrittle 300 SS during fire / welding",s:"red"});}
+      else{score+=2;factors.push({n:"Low melting metal",v:f.lm_source+" — LME couple possible",s:"amber"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>420){score+=2;factors.push({n:"Temperature",v:temp+"°C — exceeds melting point of zinc/cadmium, contact possible",s:"red"});}else if(temp>327){score+=1;factors.push({n:"Temperature",v:temp+"°C — exceeds lead melting point",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — check specific melting point of identified metal",s:"yellow"});}}
+      if(f.stress==="High"){score+=1;factors.push({n:"Tensile stress",v:"High — accelerates crack propagation, failure can be near-instantaneous",s:"red"});}
+      return{signal:score>=6?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  66:{
+    id:66,name:"Organic acid corrosion",fullname:"Organic Acid Corrosion of Distillation Tower Overhead Systems",ref:"5.1.1.12",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Nickel base alloy"]},
+      {id:"crude_tan",label:"Crude TAN level",type:"number",placeholder:"e.g. 0.5"},
+      {id:"organic_acids",label:"Organic acids (acetic/formic) detected in overhead water?",type:"select",options:["No / not measured","Yes — low level","Yes — elevated level"]},
+      {id:"ph",label:"Overhead accumulator water pH",type:"number",placeholder:"e.g. 5.5"},
+      {id:"velocity",label:"Flow condition",type:"select",options:["Low velocity","Normal","Turbulent / high velocity"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["300 Series SS","Nickel base alloy"].includes(f.mat))
+        return{signal:"green",factors:[{n:"Material",v:f.mat+" — generally not affected per §5.1.1.12.2",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.1.12.2",s:"amber"});
+      const tan=parseFloat(f.crude_tan);
+      if(!isNaN(tan)){if(tan>=1.0){score+=2;factors.push({n:"Crude TAN",v:tan+" — high TAN crude, elevated organic acid formation",s:"red"});}else if(tan>=0.3){score+=1;factors.push({n:"Crude TAN",v:tan+" — moderate, organic acids possible",s:"yellow"});}else{factors.push({n:"Crude TAN",v:tan+" — low, lower organic acid risk",s:"green"});}}
+      if(f.organic_acids.includes("elevated")){score+=3;factors.push({n:"Organic acids detected",v:"Elevated — pH reduction confirmed, corrosion active",s:"red"});}
+      else if(f.organic_acids.includes("low")){score+=1;factors.push({n:"Organic acids detected",v:"Low level detected",s:"yellow"});}
+      else{score+=1;factors.push({n:"Organic acids",v:"Not measured — monitoring recommended per §5.1.1.12.3",s:"amber"});}
+      const ph=parseFloat(f.ph);
+      if(!isNaN(ph)){if(ph<5){score+=3;factors.push({n:"Overhead water pH",v:ph+" — low pH, aggressive corrosion conditions",s:"red"});}else if(ph<6){score+=2;factors.push({n:"Overhead water pH",v:ph+" — mildly acidic",s:"amber"});}else{factors.push({n:"Overhead water pH",v:ph+" — acceptable",s:"green"});}}
+      if(f.velocity==="Turbulent / high velocity"){score+=2;factors.push({n:"Flow condition",v:"Turbulent — corrosion more severe at high velocity / elbows / tees per §5.1.1.12.4",s:"amber"});}
+      return{signal:score>=7?"red":score>=4?"amber":score>=2?"yellow":"green",factors};
+    }
+  },
+  2:{
+    id:2,name:"Wet H₂S damage",fullname:"Wet H₂S Damage (Blistering / HIC / SOHIC / SSC)",ref:"5.1.2.3",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","High alloy / nickel base"]},
+      {id:"h2s",label:"Dissolved H₂S in free water (wppm)",type:"number",placeholder:"e.g. 100"},
+      {id:"ph",label:"Free water pH",type:"number",placeholder:"e.g. 6"},
+      {id:"hcn",label:"HCN (cyanide) present?",type:"select",options:["No","Yes — < 20 wppm","Yes — > 20 wppm"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 60"},
+      {id:"pwht",label:"PWHT applied?",type:"select",options:["Yes","No"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["300 Series SS","High alloy / nickel base"].includes(f.mat))return{signal:"green",factors:[{n:"Material",v:f.mat+" — not in primary affected materials",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.2.3.2",s:"amber"});
+      const h2s=parseFloat(f.h2s);
+      if(!isNaN(h2s)){if(h2s>50){score+=3;factors.push({n:"H₂S level",v:h2s+" wppm — exceeds 50 wppm threshold",s:"red"});}else{factors.push({n:"H₂S level",v:h2s+" wppm — below 50 wppm threshold",s:"green"});}}
+      const ph=parseFloat(f.ph);
+      if(!isNaN(ph)){if(ph<4){score+=2;factors.push({n:"pH",v:ph+" — below 4, highly aggressive",s:"red"});}else if(ph>7.6&&f.hcn.includes(">20")){score+=2;factors.push({n:"pH + HCN",v:"pH > 7.6 with HCN > 20 wppm — active damage zone",s:"red"});}else{factors.push({n:"pH",v:ph+" — within acceptable range",s:"green"});}}
+      if(f.hcn.includes(">20")){score+=2;factors.push({n:"Cyanides",v:"HCN > 20 wppm — destroys protective sulfide film",s:"red"});}
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp<=82){score+=1;factors.push({n:"Temperature",v:temp+"°C — within SSC active range (< 82°C)",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C — above SSC primary range",s:"yellow"});}}
+      if(f.pwht==="No"){score+=1;factors.push({n:"PWHT",v:"Not applied — SSC / SOHIC risk elevated",s:"amber"});}else{factors.push({n:"PWHT",v:"Applied — reduces SSC susceptibility",s:"green"});}
+      return{signal:score>=7?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  7:{
+    id:7,name:"Ammonium bisulfide corrosion",fullname:"Ammonium Bisulfide Corrosion (Alkaline Sour Water)",ref:"5.1.1.2",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","300 Series SS","Duplex SS","Aluminum alloy","Nickel base alloy","Admiralty brass / copper alloy"]},
+      {id:"nh4hs",label:"NH₄HS concentration (wt %)",type:"number",placeholder:"e.g. 5"},
+      {id:"vel",label:"Flow velocity (fps)",type:"number",placeholder:"e.g. 10"},
+      {id:"cyanides",label:"Cyanides present?",type:"select",options:["No","Yes"]},
+      {id:"washwater",label:"Wash water injection in place?",type:"select",options:["Yes — adequate","Yes — inadequate","No"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(f.mat==="Admiralty brass / copper alloy"){return{signal:"red",factors:[{n:"Material",v:"Admiralty brass / copper alloy — rapidly corroded by NH₄HS per §5.1.1.2.5",s:"red"}]};}
+      const matRisk={"Carbon steel":3,"Aluminum alloy":3,"300 Series SS":1,"Duplex SS":1,"Nickel base alloy":0};
+      const mr=matRisk[f.mat]||1;
+      if(mr===0)return{signal:"green",factors:[{n:"Material",v:f.mat+" — highly resistant",s:"green"}]};
+      factors.push({n:"Material",v:f.mat,s:mr>=3?"red":"yellow"});score+=mr;
+      const nh4hs=parseFloat(f.nh4hs);
+      if(!isNaN(nh4hs)){if(nh4hs>=8){score+=3;factors.push({n:"NH₄HS concentration",v:nh4hs+" wt% — above 8%, very high corrosion rates",s:"red"});}else if(nh4hs>=2){score+=2;factors.push({n:"NH₄HS concentration",v:nh4hs+" wt% — above 2% critical threshold",s:"amber"});}else{factors.push({n:"NH₄HS concentration",v:nh4hs+" wt% — below 2%, generally not corrosive",s:"green"});}}
+      const vel=parseFloat(f.vel);
+      if(!isNaN(vel)){if(vel>20){score+=3;factors.push({n:"Velocity",v:vel+" fps — exceeds 20 fps guideline",s:"red"});}else if(vel>10){score+=1;factors.push({n:"Velocity",v:vel+" fps — within 10–20 fps guideline range",s:"yellow"});}else{factors.push({n:"Velocity",v:vel+" fps — within 10 fps guideline",s:"green"});}}
+      if(f.cyanides==="Yes"){score+=2;factors.push({n:"Cyanides",v:"Present — destroys protective iron sulfide scale",s:"red"});}
+      if(f.washwater==="No"){score+=2;factors.push({n:"Wash water injection",v:"None — NH₄HS salts will precipitate and cause fouling/corrosion",s:"red"});}else if(f.washwater.includes("inadequate")){score+=1;factors.push({n:"Wash water injection",v:"Inadequate — insufficient dilution",s:"amber"});}else{factors.push({n:"Wash water injection",v:"Adequate",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  8:{
+    id:8,name:"Ammonium chloride corrosion",fullname:"Ammonium Chloride Corrosion",ref:"5.1.1.3",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Alloy 400","Duplex SS","Alloy 825","Alloy C276","Titanium"]},
+      {id:"nh3",label:"NH₃ and HCl both present?",type:"select",options:["No","Yes"]},
+      {id:"temp",label:"Operating temperature (°C)",type:"number",placeholder:"e.g. 150"},
+      {id:"water",label:"Free water / moisture available?",type:"select",options:["No","Yes — trace","Yes — liquid phase"]},
+      {id:"deposits",label:"Salt deposits observed / suspected?",type:"select",options:["No","Yes"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      const matRisk={"Carbon steel":4,"Low alloy steel":4,"300 Series SS":3,"Alloy 400":2,"Duplex SS":2,"Alloy 825":1,"Alloy C276":1,"Titanium":0};
+      const mr=matRisk[f.mat];
+      if(mr===0)return{signal:"green",factors:[{n:"Material",v:"Titanium — highest resistance per §5.1.1.3.2",s:"green"}]};
+      factors.push({n:"Material",v:f.mat,s:mr>=4?"red":mr>=3?"amber":mr>=2?"yellow":"green"});score+=Math.min(mr,2);
+      if(f.nh3==="No")return{signal:"green",factors:[{n:"NH₃ + HCl",v:"Not both present — salt cannot form",s:"green"}]};
+      factors.push({n:"NH₃ + HCl",v:"Both present — ammonium chloride salt can form",s:"amber"});score+=2;
+      const temp=parseFloat(f.temp);
+      if(!isNaN(temp)){if(temp>149){score+=2;factors.push({n:"Temperature",v:temp+"°C — above 149°C, salt precipitates above water dewpoint",s:"red"});}else if(temp>100){score+=1;factors.push({n:"Temperature",v:temp+"°C — elevated, corrosion rates increase with temperature",s:"amber"});}else{factors.push({n:"Temperature",v:temp+"°C",s:"green"});}}
+      if(f.water==="Yes — liquid phase"){score+=3;factors.push({n:"Water availability",v:"Liquid phase present — salts highly corrosive when wet (>100 mpy)",s:"red"});}else if(f.water==="Yes — trace"){score+=2;factors.push({n:"Water availability",v:"Trace moisture — hygroscopic salts will absorb, aggressive corrosion possible",s:"amber"});}else{factors.push({n:"Water availability",v:"No free water — risk lower but salts hygroscopic",s:"yellow"});}
+      if(f.deposits==="Yes"){score+=2;factors.push({n:"Salt deposits",v:"Observed / suspected — under-deposit corrosion active",s:"red"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  20:{
+    id:20,name:"Erosion / erosion-corrosion",fullname:"Erosion / Erosion-Corrosion",ref:"4.2.14",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Cast iron","Copper / aluminum alloy","Admiralty brass","90-10 CuNi","316 SS","Hastelloy C","Titanium"]},
+      {id:"medium",label:"Flow medium",type:"select",options:["Clean gas","Liquid — no solids","Liquid with solids / slurry","Two-phase flow","Catalyst bearing gas"]},
+      {id:"vel",label:"Flow velocity (fps)",type:"number",placeholder:"e.g. 10"},
+      {id:"corrosive",label:"Corrosive species present?",type:"select",options:["No","Yes — H₂S","Yes — ammonium bisulfide","Yes — naphthenic acid","Yes — other"]},
+      {id:"geometry",label:"Pipe geometry",type:"select",options:["Straight pipe","Bends / elbows / tees","Downstream of valve / orifice","Impeller / pump","Cyclone / reactor"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      const matRisk={"Carbon steel":3,"Cast iron":3,"Copper / aluminum alloy":2,"Admiralty brass":2,"90-10 CuNi":1,"316 SS":0,"Hastelloy C":0,"Titanium":0};
+      const mr=matRisk[f.mat];
+      if(mr===0){factors.push({n:"Material",v:f.mat+" — highly resistant per Table 4-5",s:"green"});}else{factors.push({n:"Material",v:f.mat,s:mr>=3?"red":mr>=2?"amber":"yellow"});score+=mr;}
+      const medRisk={"Clean gas":0,"Liquid — no solids":1,"Liquid with solids / slurry":3,"Two-phase flow":2,"Catalyst bearing gas":3};
+      const ms=medRisk[f.medium];factors.push({n:"Flow medium",v:f.medium,s:ms>=3?"red":ms>=2?"amber":ms>=1?"yellow":"green"});score+=ms;
+      const vel=parseFloat(f.vel);
+      if(!isNaN(vel)){if(vel>20){score+=3;factors.push({n:"Velocity",v:vel+" fps — very high",s:"red"});}else if(vel>10){score+=2;factors.push({n:"Velocity",v:vel+" fps — elevated",s:"amber"});}else if(vel>4){score+=1;factors.push({n:"Velocity",v:vel+" fps — moderate",s:"yellow"});}else{factors.push({n:"Velocity",v:vel+" fps — low",s:"green"});}}
+      if(f.corrosive!=="No"){score+=2;factors.push({n:"Corrosive species",v:f.corrosive+" — accelerates metal loss",s:"amber"});}
+      const geoRisk={"Straight pipe":0,"Bends / elbows / tees":2,"Downstream of valve / orifice":2,"Impeller / pump":2,"Cyclone / reactor":3};
+      const gs=geoRisk[f.geometry];factors.push({n:"Geometry",v:f.geometry,s:gs>=3?"red":gs>=2?"amber":"green"});score+=gs;
+      return{signal:score>=9?"red":score>=6?"amber":score>=3?"yellow":"green",factors};
+    }
+  },
+  21:{
+    id:21,name:"Carbonate SCC",fullname:"Carbonate Stress Corrosion Cracking (ACSCC)",ref:"5.1.2.5",
+    fields:[
+      {id:"mat",label:"Material of construction",type:"select",options:["Carbon steel","Low alloy steel","300 Series SS","Alloy 400","Clad / coated CS"]},
+      {id:"water",label:"Free liquid water phase present?",type:"select",options:["No","Yes"]},
+      {id:"ph",label:"Sour water pH",type:"number",placeholder:"e.g. 8.5"},
+      {id:"carbonate",label:"Carbonate ion (CO₃²⁻) level",type:"select",options:["Unknown","< 100 ppmw","≥ 100 ppmw"]},
+      {id:"h2s_nh3",label:"H₂S and NH₃ both present?",type:"select",options:["No","Yes"]},
+      {id:"pwht",label:"PWHT / stress relief applied?",type:"select",options:["Yes","No"]},
+      {id:"feed",label:"FCCU feed type",type:"select",options:["High sulfur / conventional","Low sulfur / hydrotreated"]}
+    ],
+    assess:function(f){
+      let score=0,factors=[];
+      if(["300 Series SS","Alloy 400","Clad / coated CS"].includes(f.mat))return{signal:"green",factors:[{n:"Material",v:f.mat+" — resistant or protected per §5.1.2.5.6",s:"green"}]};
+      factors.push({n:"Material",v:f.mat+" — susceptible per §5.1.2.5.2",s:"amber"});score+=1;
+      if(f.water==="No")return{signal:"green",factors:[{n:"Free water",v:"Not present — carbonate SCC cannot occur",s:"green"}]};
+      factors.push({n:"Free water",v:"Present — required condition met",s:"amber"});score+=1;
+      const ph=parseFloat(f.ph);
+      if(!isNaN(ph)){if(ph>=8&&ph<=10){score+=3;factors.push({n:"pH",v:ph+" — within critical pH 8–10 cracking range",s:"red"});}else if(ph>7){score+=1;factors.push({n:"pH",v:ph+" — alkaline but outside primary cracking range",s:"yellow"});}else{factors.push({n:"pH",v:ph+" — below 7, lower carbonate SCC susceptibility",s:"green"});}}
+      if(f.carbonate==="≥ 100 ppmw"){score+=2;factors.push({n:"Carbonate ions",v:"≥ 100 ppmw — above suggested cracking threshold",s:"red"});}else if(f.carbonate==="Unknown"){score+=1;factors.push({n:"Carbonate ions",v:"Unknown — sampling required to confirm",s:"amber"});}else{factors.push({n:"Carbonate ions",v:"< 100 ppmw — below threshold",s:"green"});}
+      if(f.h2s_nh3==="Yes"){score+=1;factors.push({n:"H₂S + NH₃",v:"Both present — increases ACSCC likelihood",s:"amber"});}
+      if(f.pwht==="No"){score+=2;factors.push({n:"PWHT / stress relief",v:"Not applied — primary prevention measure absent",s:"red"});}else{factors.push({n:"PWHT / stress relief",v:"Applied at 649–663°C — proven prevention per §5.1.2.5.6",s:"green"});}
+      if(f.feed.includes("hydrotreated")){score+=1;factors.push({n:"FCCU feed type",v:"Low sulfur / hydrotreated — higher ACSCC susceptibility",s:"amber"});}else{factors.push({n:"FCCU feed type",v:"High sulfur / conventional — lower relative susceptibility",s:"green"});}
+      return{signal:score>=8?"red":score>=5?"amber":score>=3?"yellow":"green",factors};
+    }
+  }
+};
+
+let results={};
+let currentUnit="su";
+let selectedDM=null;
+let mgmtUnit="su";
+
+function dotClass(s){return"dot-"+(s||"none")}
+function tagClass(s){return"tag-"+(s||"none")}
+function sigText(s){return s==="red"?"HIGH RISK":s==="amber"?"MODERATE":s==="yellow"?"LOW-MODERATE":s==="green"?"LOW RISK":"NOT ASSESSED"}
+function sigLabel(s){return s==="red"?"High Risk":s==="amber"?"Moderate Risk":s==="yellow"?"Low-Moderate Risk":s==="green"?"Low Risk":"Pending"}
+function cardColor(s){return"c-"+(s||"none")}
+function bannerBg(s){return"bg-"+(s||"none")}
+function dotColor(s){return s==="red"?"#e84040":s==="amber"?"#d86030":s==="yellow"?"#d4a017":s==="green"?"#28a745":"#333a55"}
+function resultBg(s){return"result-"+(s||"green")}
+
+function enterUnit(uid){
+  currentUnit=uid;
+  mgmtUnit=uid;
+  selectedDM=null;
+  const unit=UNITS[uid];
+  document.getElementById("sidebar-unit-name").textContent=unit.name;
+  document.getElementById("sidebar-unit-fig").textContent=unit.fig+" · API RP 571 · "+unit.dms.length+" DMs";
+  document.getElementById("landing-page").style.display="none";
+  document.getElementById("assessment-page").style.display="block";
+  document.getElementById("back-btn").classList.add("visible");
+  document.getElementById("view-tabs").style.display="flex";
+  renderDMList();
+  setView("tech");
+  document.getElementById("assess-panel").innerHTML=`<div class="panel"><div class="placeholder">← Select a damage mechanism to begin assessment</div></div>`;
+}
+
+function goHome(){
+  document.getElementById("landing-page").style.display="block";
+  document.getElementById("assessment-page").style.display="none";
+  document.getElementById("back-btn").classList.remove("visible");
+  document.getElementById("view-tabs").style.display="none";
+  updateLandingCards();
+}
+
+function updateLandingCards(){
+  Object.keys(UNITS).forEach(uid=>{
+    const unit=UNITS[uid];
+    const assessed=unit.dms.filter(id=>results[uid+"_"+id]).length;
+    const total=unit.dms.length;
+    const sigs=unit.dms.map(id=>results[uid+"_"+id]?.signal).filter(Boolean);
+    const worst=["red","amber","yellow","green"].find(s=>sigs.includes(s))||"none";
+    const stripColor=worst==="red"?"#e84040":worst==="amber"?"#d86030":worst==="yellow"?"#d4a017":worst==="green"?"#28a745":"#e0e4ee";
+    const badge=document.getElementById("badge-"+uid);
+    const strip=document.getElementById("strip-"+uid);
+    if(badge){badge.textContent=assessed+" / "+total+" assessed";badge.className="assessed-badge tag tag-"+worst;}
+    if(strip)strip.style.background=stripColor;
+  });
+}
+
+function selectUnit(uid){
+  enterUnit(uid);
+}
+
+function renderDMList(){
+  const unit=UNITS[currentUnit];
+  document.getElementById("dm-list").innerHTML=unit.dms.map(id=>{
+    const dm=DMS_DATA[id];
+    const key=currentUnit+"_"+id;
+    return`<div class="dm-item${selectedDM===id?" active":""}" onclick="selectDM(${id})">
+      <span class="dm-num">#${id}</span>
+      <span class="dm-name">${dm.name}</span>
+      <span class="dot ${dotClass(results[key]?.signal)}"></span>
+    </div>`;}).join("");
+}
+
+function selectDM(id){
+  selectedDM=id;
+  renderDMList();
+  const dm=DMS_DATA[id];
+  const key=currentUnit+"_"+id;
+  document.getElementById("assess-panel").innerHTML=`
+    <div class="panel">
+      <div class="panel-title">DM #${dm.id} — ${dm.fullname}</div>
+      <div class="panel-ref">API RP 571 · Section ${dm.ref} · ${UNITS[currentUnit].fig} | ${UNITS[currentUnit].name}</div>
+      <div class="sec-label">Operating Conditions</div>
+      <div class="fields-grid">
+        ${dm.fields.map(f=>`
+          <div class="field">
+            <label>${f.label}</label>
+            ${f.type==="select"
+              ?`<select id="f_${f.id}"><option value="">— select —</option>${f.options.map(o=>`<option>${o}</option>`).join("")}</select>`
+              :`<input type="number" id="f_${f.id}" placeholder="${f.placeholder||""}">`}
+          </div>`).join("")}
+      </div>
+      <button class="run-btn" onclick="runAssess(${id})">Run Assessment</button>
+      <div id="result-area"></div>
+    </div>`;
+  if(results[key])renderResult(results[key]);
+}
+
+function runAssess(id){
+  const dm=DMS_DATA[id];
+  const f={};let valid=true;
+  dm.fields.forEach(field=>{
+    const el=document.getElementById("f_"+field.id);
+    f[field.id]=el?el.value:"";
+    if(!f[field.id]){valid=false;if(el)el.style.borderColor="#e84040";}
+    else{if(el)el.style.borderColor="";}
+  });
+  if(!valid){document.getElementById("result-area").innerHTML=`<div class="err">Please complete all fields before running the assessment.</div>`;return;}
+  const res=dm.assess(f);
+  const key=currentUnit+"_"+id;
+  results[key]=res;
+  renderResult(res);
+  renderDMList();
+  updateLandingCards();
+  if(document.getElementById("mgmt-view").style.display!=="none")updateMgmt();
+}
+
+function renderResult(res){
+  const area=document.getElementById("result-area");
+  if(!area)return;
+  area.innerHTML=`
+    <div class="result ${resultBg(res.signal)}">
+      <div class="result-header">
+        <div class="result-sig sig-${res.signal}">${res.signal.toUpperCase()}</div>
+        <div class="result-label">${sigLabel(res.signal)} · Based on API RP 571 critical factors</div>
+      </div>
+      <div class="result-body">
+        ${res.factors.map(f=>`
+          <div class="factor-row">
+            <span class="dot" style="background:${dotColor(f.s)};flex-shrink:0"></span>
+            <span class="factor-name">${f.n}</span>
+            <span class="factor-val">${f.v}</span>
+          </div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function selectMgmtUnit(uid){
+  mgmtUnit=uid;
+  updateMgmt();
+}
+
+function updateMgmt(){
+  const unit=UNITS[mgmtUnit];
+  const unitDMs=unit.dms.map(id=>({dm:DMS_DATA[id],res:results[mgmtUnit+"_"+id]}));
+  const assessed=unitDMs.filter(x=>x.res).length;
+  const worst=["red","amber","yellow","green"].find(s=>unitDMs.some(x=>x.res?.signal===s))||"none";
+  const banner=document.getElementById("m-unit-banner");
+  banner.className="m-unit-banner "+bannerBg(worst);
+  document.getElementById("m-overall-sig").textContent=worst==="none"?"PENDING":sigText(worst);
+  document.getElementById("m-overall-label").textContent=
+    worst==="none"?`${assessed} of ${unit.dms.length} assessments complete`:
+    worst==="red"?"Immediate attention required — corrosion risk confirmed":
+    worst==="amber"?"Elevated risk identified — review recommended":
+    worst==="yellow"?"Low-moderate risk — monitor conditions":
+    "All assessed mechanisms within acceptable limits";
+  document.getElementById("m-unit-right").innerHTML=`${unit.name}<br>${unit.fig} · API RP 571<br>${unit.dms.length} Damage Mechanisms`;
+  const cols=unit.dms.length<=4?"repeat(4,1fr)":unit.dms.length<=5?"repeat(5,1fr)":unit.dms.length<=10?"repeat(5,1fr)":"repeat(5,1fr)";
+  document.getElementById("m-dm-grid").style.gridTemplateColumns=cols;
+  const isLarge=unit.dms.length>10;
+  document.getElementById("m-dm-grid").innerHTML=unitDMs.map(({dm,res})=>{
+    const s=res?res.signal:"none";
+    return`<div class="m-dm-card ${cardColor(s)}${isLarge?" small":""}">
+      <div class="m-dm-num">DM #${dm.id}</div>
+      <div class="m-dm-name${isLarge?" small":""}">${isLarge?dm.name:dm.fullname}</div>
+      <div class="m-dm-signal s-${s}${isLarge?" small":""}">${sigText(s)}</div>
+      ${!res?`<div class="m-dm-pending">Pending</div>`:""}
+    </div>`;}).join("");
+  const attnItems=unitDMs.filter(x=>x.res&&["red","amber"].includes(x.res.signal));
+  const attnBody=document.getElementById("m-attn-body");
+  if(assessed===0){attnBody.innerHTML=`<div class="m-pending-note">Run assessments in the Technical view to populate this section.</div>`;}
+  else if(attnItems.length===0){attnBody.innerHTML=`<div class="m-all-clear">&#10003; No high or moderate risk items from completed assessments.</div>`;}
+  else{attnBody.innerHTML=attnItems.map(({dm,res})=>{
+    const drivers=res.factors.filter(f=>["red","amber"].includes(f.s)).map(f=>f.n).join(" · ");
+    return`<div class="m-attn-row">
+      <div class="m-attn-dot" style="background:${dotColor(res.signal)}"></div>
+      <div class="m-attn-body">
+        <div class="m-attn-name">DM #${dm.id} — ${dm.fullname}</div>
+        <div class="m-attn-drivers">Risk drivers: ${drivers||"See technical view"}</div>
+      </div>
+      <span class="tag tag-${res.signal}" style="flex-shrink:0">${sigLabel(res.signal)}</span>
+    </div>`;}).join("");}
+}
+
+function setView(v){
+  document.getElementById("tech-view").style.display=v==="tech"?"block":"none";
+  document.getElementById("mgmt-view").style.display=v==="mgmt"?"block":"none";
+  document.querySelectorAll(".view-tabs button").forEach((b,i)=>{b.classList.toggle("active",(i===0&&v==="tech")||(i===1&&v==="mgmt"));});
+  if(v==="mgmt"){mgmtUnit=currentUnit;updateMgmt();}
+}
+
+updateLandingCards();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered:', r.scope))
+      .catch(e => console.log('SW error:', e));
+  });
+}
+</script>
+</body>
+</html>
